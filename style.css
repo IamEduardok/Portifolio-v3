@@ -300,6 +300,7 @@ dialog::backdrop { background: #080e0ed6; }
   background: #122925;
   border-color: #96d1b5;
 }
+.github-shortcut { text-decoration: none; }
 .folder-icon {
   display: block;
   width: 46px;

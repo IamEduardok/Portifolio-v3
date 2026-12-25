@@ -20,10 +20,14 @@ import { projects } from './projects';
       } @else {
     <div class="project-desktop">
       <div [hidden]="browserState() === 'open'">
-      <ul class="desktop-folders" aria-label="Pastas de projetos">
+      <ul class="desktop-folders" aria-label="Aplicativos e pastas de projetos">
         <li><button type="button" class="desktop-folder" (click)="openBrowser($event)">
           <span class="chrome-icon" aria-hidden="true"></span><span>Google Chrome</span>
         </button></li>
+        <li><a class="desktop-folder github-shortcut" href="https://github.com/IamEduardok"
+          target="_blank" rel="noopener noreferrer" aria-label="Abrir GitHub de Eduardo em nova aba">
+          <img src="assets/github-pixel.svg" alt="" width="35" height="35"><span>GitHub</span>
+        </a></li>
         @for (project of projects; track project.name) {
           <li>
             <button type="button" class="desktop-folder" [attr.aria-expanded]="selected() === project"
