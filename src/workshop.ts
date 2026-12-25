@@ -1,6 +1,7 @@
 import { AfterViewInit, Component, ElementRef, OnDestroy, signal, viewChild } from '@angular/core';
 import { drawAvatar, type Direction } from './avatar';
 import { ProjectDesktop } from './project-desktop';
+import { AboutBook } from './about-book';
 
 const sections = [
   { id: 'projects', title: 'Projetos', object: 'Computador', x: 22, y: 35, approachX: 24 },
@@ -20,7 +21,7 @@ const keys = new Map<string, Direction>([
 @Component({
   selector: 'app-workshop',
   templateUrl: './workshop.html',
-  imports: [ProjectDesktop],
+  imports: [ProjectDesktop, AboutBook],
   host: {
     '(document:keydown)': 'onKeyDown($event)',
     '(document:keyup)': 'onKeyUp($event)',

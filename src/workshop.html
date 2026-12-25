@@ -73,7 +73,7 @@
   </section>
 </main>
 
-<dialog #panel id="panel" [class.desktop-panel]="activeSection()?.id === 'projects'" aria-labelledby="panel-title"
+<dialog #panel id="panel" [class.desktop-panel]="activeSection()?.id === 'projects'" [class.book-panel]="activeSection()?.id === 'about'" aria-labelledby="panel-title"
   (close)="restoreFocus()" (click)="closeOnBackdrop($event)">
   <div class="panel-header">
     <span>{{ activeSection()?.object }}</span>
@@ -86,8 +86,7 @@
         <app-project-desktop />
       }
       @case ('about') {
-        <p>Esta oficina é um portfólio interativo em que cada objeto abre uma parte do site.</p>
-        <p class="placeholder">Biografia e trajetória a preencher.</p>
+        <app-about-book />
       }
       @case ('contact') {
         <p class="placeholder">E-mail, GitHub e LinkedIn a preencher.</p>
