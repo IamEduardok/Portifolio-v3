@@ -90,7 +90,8 @@ import { ResumeFile } from './resume-file';
       }
     </div>
     <footer class="desktop-taskbar">
-      <button class="task-home" type="button" (click)="showDesktop()">▦ Mesa</button>
+      <button class="task-home" type="button" (click)="showDesktop()" aria-label="Mostrar área de trabalho"
+        title="Mostrar área de trabalho"><img src="assets/windows-pixel.svg" alt="" width="24" height="24"></button>
       <button #chromeTask class="task-app" type="button" (click)="toggleBrowser($event)"
         [attr.aria-pressed]="browserState() === 'open'" aria-label="Google Chrome">
         <span class="chrome-icon small" aria-hidden="true"></span> Chrome
