@@ -128,6 +128,28 @@ h1 span { color: var(--amber); }
   from { top: -12%; transform: translateX(-2px); }
   to { top: 103%; transform: translateX(2px); }
 }
+.light-flicker {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 8% 14% at 4.8% 12%, #102027c9, transparent),
+    radial-gradient(ellipse 14% 17% at 27.5% 20.5%, #102027d6, transparent),
+    radial-gradient(ellipse 12% 17% at 64% 25%, #102027d6, transparent),
+    radial-gradient(ellipse 18% 10% at 23% 34%, #10202794, transparent),
+    radial-gradient(ellipse 17% 12% at 59% 32%, #10202794, transparent),
+    radial-gradient(ellipse 9% 26% at 27.5% 53%, #10202794, transparent),
+    radial-gradient(ellipse 9% 26% at 64% 54%, #10202794, transparent);
+  opacity: 0;
+  animation: unstable-light 12s linear infinite;
+}
+@keyframes unstable-light {
+  0%, 13%, 19%, 36%, 48%, 76%, 89%, 100% { opacity: 0; }
+  16% { opacity: .78; }
+  39%, 44% { opacity: .94; }
+  80% { opacity: .44; }
+  85% { opacity: .7; }
+}
 .room-shade { background: linear-gradient(0deg, #0911114d, transparent 28%); }
 .hotspot {
   position: absolute;
@@ -257,7 +279,7 @@ dialog::backdrop { background: #080e0ed6; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .window-rain { display: none; }
+  .window-rain, .light-flicker { display: none; }
 }
 
 @media (pointer: coarse), (max-width: 575px) {

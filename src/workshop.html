@@ -32,6 +32,7 @@
             [style.animation-delay.s]="drop.delay"></span>
         }
       </div>
+      <div class="light-flicker" aria-hidden="true"></div>
       <div class="room-shade"></div>
       @for (section of sections; track section.id) {
         <button class="hotspot" type="button" [attr.data-section]="section.id"
