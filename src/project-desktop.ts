@@ -28,6 +28,10 @@ import { projects } from './projects';
           target="_blank" rel="noopener noreferrer" aria-label="Abrir GitHub de Eduardo em nova aba">
           <img src="assets/github-pixel.svg" alt="" width="35" height="35"><span>GitHub</span>
         </a></li>
+        <li><a class="desktop-folder github-shortcut" href="https://www.linkedin.com/in/imjose-eduardo/"
+          target="_blank" rel="noopener noreferrer" aria-label="Abrir LinkedIn de Eduardo em nova aba">
+          <img src="assets/linkedin-pixel.svg" alt="" width="35" height="35"><span>LinkedIn</span>
+        </a></li>
         @for (project of projects; track project.name) {
           <li>
             <button type="button" class="desktop-folder" [attr.aria-expanded]="selected() === project"
