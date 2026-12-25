@@ -357,7 +357,15 @@ dialog::backdrop { background: #080e0ed6; }
   background: repeating-linear-gradient(90deg,#6a6b5a 0 4px,transparent 4px 8px);
   border-left: 7px solid #95edaa;
 }
-.monitor-glass { border: 7px inset #746f62; border-radius: 12px; overflow: hidden; background: #162933; }
+.desktop-panel { border-radius: 18px 18px 22px 22px; border: 3px solid #99947f;
+  box-shadow: inset 2px 3px #f3eed7, inset -3px -4px #757565, 0 16px 50px #091216a8; }
+.monitor-case { border-radius: 0 0 17px 17px; padding-bottom: 43px;
+  box-shadow: inset 3px 0 #d6d2bb, inset -3px -5px #898976; }
+.monitor-case::before { content: ''; position: absolute; bottom: 16px; left: 14%; width: 72px;
+  height: 9px; background: repeating-linear-gradient(90deg,#716f60 0 3px,#d4d0b9 3px 6px); }
+.monitor-glass { border: 9px solid; border-color: #726f60 #c1beaa #e0ddc8 #858273;
+  border-radius: 18px; overflow: hidden; background: #162933;
+  box-shadow: 0 0 0 2px #aaa791, 0 2px 0 3px #dbd8c3; }
 .password-note {
   position: absolute; left: 1.6%; top: 24%; padding: 12px 7px 18px; z-index: 1;
   background: linear-gradient(155deg,#fff0a0,#f2cf68); color: #403619;
