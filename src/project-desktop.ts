@@ -1,8 +1,10 @@
 import { Component, OnDestroy, signal } from '@angular/core';
 import { projects } from './projects';
+import { ResumeFile } from './resume-file';
 
 @Component({
   selector: 'app-project-desktop',
+  imports: [ResumeFile],
   template: `
     <div class="monitor-case">
       <aside class="password-note">Senha<br><strong>{{ password }}</strong></aside>
@@ -32,6 +34,10 @@ import { projects } from './projects';
           target="_blank" rel="noopener noreferrer" aria-label="Abrir LinkedIn de Eduardo em nova aba">
           <img src="assets/linkedin-pixel.svg" alt="" width="35" height="35"><span>LinkedIn</span>
         </a></li>
+        <li><button type="button" class="desktop-folder" #resumeShortcut [attr.aria-expanded]="resumeOpen()"
+          (click)="openResume()">
+          <img src="assets/resume-pixel.svg" alt="" width="35" height="35"><span>Currículo</span>
+        </button></li>
         @for (project of projects; track project.name) {
           <li>
             <button type="button" class="desktop-folder" [attr.aria-expanded]="selected() === project"
@@ -43,6 +49,15 @@ import { projects } from './projects';
         }
       </ul>
 
+      @if (resumeOpen()) {
+        <article class="desktop-window" aria-labelledby="resume-name">
+          <header><h3 id="resume-name">Currículo</h3>
+            <button type="button" class="desktop-close" aria-label="Fechar currículo"
+              (click)="resumeOpen.set(false); resumeShortcut.focus()">×</button>
+          </header>
+          <app-resume-file />
+        </article>
+      }
       @if (selected(); as project) {
         <article class="desktop-window" aria-labelledby="project-name">
           <header>
@@ -78,7 +93,7 @@ import { projects } from './projects';
         [attr.aria-pressed]="browserState() === 'open'" aria-label="Google Chrome">
         <span class="chrome-icon small" aria-hidden="true"></span> Chrome
       </button>
-      <span class="task-status" role="status">{{ browserState() === 'open' ? 'Portfólio' : selected()?.name }}</span>
+      <span class="task-status" role="status">{{ browserState() === 'open' ? 'Portfólio' : resumeOpen() ? 'Currículo' : selected()?.name }}</span>
       <time>{{ clock() }}</time>
     </footer>
       }
@@ -87,6 +102,12 @@ import { projects } from './projects';
   `,
 })
 export class ProjectDesktop implements OnDestroy {
+  readonly resumeOpen = signal(false);
+
+  openResume(): void {
+    this.selected.set(undefined);
+    this.resumeOpen.set(true);
+  }
   readonly browserState = signal<'closed' | 'open' | 'minimized'>('closed');
   private readonly formatter = new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit' });
   readonly clock = signal(this.formatter.format(new Date()));
@@ -111,6 +132,7 @@ export class ProjectDesktop implements OnDestroy {
   }
 
   showDesktop(): void {
+    this.resumeOpen.set(false);
     if (this.browserState() === 'open') this.browserState.set('minimized');
     this.selected.set(undefined);
   }
@@ -132,6 +154,7 @@ export class ProjectDesktop implements OnDestroy {
   private opener?: HTMLButtonElement;
 
   open(project: typeof projects[number], event: Event): void {
+    this.resumeOpen.set(false);
     this.opener = event.currentTarget as HTMLButtonElement;
     this.selected.set(project);
   }
