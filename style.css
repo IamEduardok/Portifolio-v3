@@ -422,7 +422,9 @@ dialog::backdrop { background: #080e0ed6; }
 .portfolio-browser { background: #192d30; border: 2px solid #91aaa0; box-shadow: 3px 4px #10202580; }
 .portfolio-browser header { display: flex; align-items: center; gap: 5px; padding: 4px; }
 .portfolio-browser strong { flex: 1; font: 700 .8rem var(--mono); }
-.portfolio-browser iframe { display: block; width: 100%; height: clamp(285px,55vh,560px); border: 0; background: white; }
+.portfolio-browser iframe, .resume-reader { display: block; width: 100%; height: clamp(285px,55vh,560px); }
+.portfolio-browser iframe { border: 0; background: white; }
+.resume-reader { overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; }
 @media (max-width: 540px) {
   .monitor-case { padding-left: 62px; }
   .password-note { left: 1%; padding: 9px 4px; font-size: .65rem; }

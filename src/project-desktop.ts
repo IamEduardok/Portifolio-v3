@@ -22,7 +22,7 @@ import { ResumeFile } from './resume-file';
       } @else {
     <div class="project-desktop">
       <div [hidden]="browserState() === 'open'">
-      <ul class="desktop-folders" aria-label="Aplicativos e pastas de projetos">
+      <ul class="desktop-folders" [hidden]="resumeOpen()" aria-label="Aplicativos e pastas de projetos">
         <li><button type="button" class="desktop-folder" (click)="openBrowser($event)">
           <span class="chrome-icon" aria-hidden="true"></span><span>Google Chrome</span>
         </button></li>
@@ -50,12 +50,14 @@ import { ResumeFile } from './resume-file';
       </ul>
 
       @if (resumeOpen()) {
-        <article class="desktop-window" aria-labelledby="resume-name">
-          <header><h3 id="resume-name">Currículo</h3>
-            <button type="button" class="desktop-close" aria-label="Fechar currículo"
-              (click)="resumeOpen.set(false); resumeShortcut.focus()">×</button>
+        <article class="portfolio-browser" aria-labelledby="resume-name">
+          <header><strong id="resume-name">Currículo</strong>
+            <button type="button" aria-label="Fechar currículo"
+              (click)="closeResume(resumeShortcut)">×</button>
           </header>
-          <app-resume-file />
+          <div class="resume-reader" tabindex="0" role="region" aria-label="Leitura do currículo">
+            <app-resume-file />
+          </div>
         </article>
       }
       @if (selected(); as project) {
@@ -103,6 +105,11 @@ import { ResumeFile } from './resume-file';
 })
 export class ProjectDesktop implements OnDestroy {
   readonly resumeOpen = signal(false);
+
+  closeResume(shortcut: HTMLButtonElement): void {
+    this.resumeOpen.set(false);
+    requestAnimationFrame(() => shortcut.focus());
+  }
 
   openResume(): void {
     this.selected.set(undefined);
