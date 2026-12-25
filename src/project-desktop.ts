@@ -9,7 +9,7 @@ import { projects } from './projects';
       <div class="monitor-glass">
       @if (!unlocked()) {
         <form class="pixel-login" (submit)="login($event, entry)">
-          <span class="login-flower" aria-hidden="true">✿</span>
+          <span class="login-flower" aria-hidden="true"></span>
           <h3>Eduardo</h3>
           <label for="pc-password">Senha do computador</label>
           <div><input #entry id="pc-password" type="password" autocomplete="off" required
