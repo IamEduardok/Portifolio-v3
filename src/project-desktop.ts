@@ -23,6 +23,7 @@ import { ResumeFile } from './resume-file';
     <div class="project-desktop">
       <div [hidden]="browserState() === 'open'">
       <ul class="desktop-folders" [hidden]="resumeOpen()" aria-label="Aplicativos e pastas de projetos">
+        @if (!projectsOnly()) {
         <li><button type="button" class="desktop-folder" (click)="openBrowser($event)">
           <span class="chrome-icon" aria-hidden="true"></span><span>Google Chrome</span>
         </button></li>
@@ -38,6 +39,7 @@ import { ResumeFile } from './resume-file';
           (click)="openResume()">
           <img src="assets/resume-pixel.svg" alt="" width="35" height="35"><span>Currículo</span>
         </button></li>
+        }
         @for (project of projects; track project.name) {
           <li>
             <button type="button" class="desktop-folder" [attr.aria-expanded]="selected() === project"
@@ -53,7 +55,7 @@ import { ResumeFile } from './resume-file';
         <article class="portfolio-browser" aria-labelledby="resume-name">
           <header><strong id="resume-name">Currículo</strong>
             <button type="button" aria-label="Fechar currículo"
-              (click)="closeResume(resumeShortcut)">×</button>
+              (click)="closeResume(startButton)">×</button>
           </header>
           <div class="resume-reader" tabindex="0" role="region" aria-label="Leitura do currículo">
             <app-resume-file />
@@ -90,8 +92,24 @@ import { ResumeFile } from './resume-file';
       }
     </div>
     <footer class="desktop-taskbar">
-      <button class="task-home" type="button" (click)="showDesktop()" aria-label="Mostrar área de trabalho"
-        title="Mostrar área de trabalho"><img src="assets/windows-pixel.svg" alt="" width="24" height="24"></button>
+      <div class="start-anchor" (keydown.escape)="dismissStart($event, startButton)"
+        (focusout)="leaveStart($event)">
+        <button #startButton class="task-home" type="button" (click)="startOpen.set(!startOpen())"
+          [attr.aria-expanded]="startOpen()" aria-controls="start-links" aria-label="Menu Iniciar"
+          title="Iniciar"><img src="assets/windows-pixel.svg" alt="" width="24" height="24"></button>
+        @if (startOpen()) {
+          <div class="start-dismiss" (click)="startOpen.set(false)" aria-hidden="true"></div>
+        }
+        <nav id="start-links" class="start-links" aria-label="Iniciar" [hidden]="!startOpen()">
+          <strong>Iniciar</strong>
+          <button type="button" (click)="startOpen.set(false); openBrowser($event, startButton)"><span class="chrome-icon small"></span>Chrome</button>
+          <button type="button" (click)="showDesktop(); projectsOnly.set(true); startButton.focus()"><span class="folder-icon"></span>Projetos</button>
+          <button type="button" (click)="showDesktop(); openResume(); startButton.focus()"><img src="assets/resume-pixel.svg" alt="">Currículo</button>
+          <a href="https://github.com/IamEduardok" target="_blank" rel="noopener noreferrer" (click)="startOpen.set(false); startButton.focus()"><img src="assets/github-pixel.svg" alt="">GitHub</a>
+          <a href="https://www.linkedin.com/in/imjose-eduardo/" target="_blank" rel="noopener noreferrer" (click)="startOpen.set(false); startButton.focus()"><img src="assets/linkedin-pixel.svg" alt="">LinkedIn</a>
+          <button type="button" (click)="showDesktop(); startButton.focus()">Área de trabalho</button>
+        </nav>
+      </div>
       <button #chromeTask class="task-app" type="button" (click)="toggleBrowser($event)"
         [attr.aria-pressed]="browserState() === 'open'" aria-label="Google Chrome">
         <span class="chrome-icon small" aria-hidden="true"></span> Chrome
@@ -105,6 +123,20 @@ import { ResumeFile } from './resume-file';
   `,
 })
 export class ProjectDesktop implements OnDestroy {
+  readonly startOpen = signal(false);
+  readonly projectsOnly = signal(false);
+
+  dismissStart(event: Event, button: HTMLButtonElement): void {
+    if (!this.startOpen()) return;
+    event.preventDefault();
+    event.stopPropagation();
+    this.startOpen.set(false);
+    button.focus();
+  }
+
+  leaveStart(event: FocusEvent): void {
+    if (!(event.currentTarget as HTMLElement).contains(event.relatedTarget as Node | null)) this.startOpen.set(false);
+  }
   readonly resumeOpen = signal(false);
 
   closeResume(shortcut: HTMLButtonElement): void {
@@ -124,8 +156,8 @@ export class ProjectDesktop implements OnDestroy {
 
   ngOnDestroy(): void { window.clearInterval(this.timer); }
 
-  openBrowser(event: Event): void {
-    this.browserOpener = event.currentTarget as HTMLElement;
+  openBrowser(event: Event, opener = event.currentTarget as HTMLElement): void {
+    this.browserOpener = opener;
     this.browserState.set('open');
   }
 
@@ -140,6 +172,8 @@ export class ProjectDesktop implements OnDestroy {
   }
 
   showDesktop(): void {
+    this.startOpen.set(false);
+    this.projectsOnly.set(false);
     this.resumeOpen.set(false);
     if (this.browserState() === 'open') this.browserState.set('minimized');
     this.selected.set(undefined);
