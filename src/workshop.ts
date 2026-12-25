@@ -34,6 +34,14 @@ export class Workshop implements AfterViewInit, OnDestroy {
     { direction: 'down', label: 'Andar para baixo', icon: '↓' },
     { direction: 'right', label: 'Andar para a direita', icon: '→' },
   ];
+  readonly raindrops = Array.from({ length: 32 }, (_, index) => ({
+    x: 1 + index * 3.07 + index % 3 * 0.42,
+    length: 2 + (index * 7 % 13) / 2,
+    opacity: 0.28 + (index * 5 % 7) * 0.08,
+    duration: 0.63 + (index * 11 % 17) * 0.031,
+    delay: -(index * 13 % 29) * 0.057,
+  }));
+
   readonly position = signal(start);
   readonly activeSection = signal<Section | undefined>(undefined);
   readonly nearby = signal<Section | undefined>(undefined);

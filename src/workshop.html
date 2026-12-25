@@ -25,6 +25,13 @@
     </div>
     <div class="room" id="room" #room tabindex="0" role="region" aria-label="Cenário da oficina" aria-describedby="controls">
       <img class="room-art" src="./assets/oficina.png" alt="" draggable="false" fetchpriority="high">
+      <div class="window-rain" aria-hidden="true">
+        @for (drop of raindrops; track $index) {
+          <span class="raindrop" [style.left.%]="drop.x" [style.height.%]="drop.length"
+            [style.opacity]="drop.opacity" [style.animation-duration.s]="drop.duration"
+            [style.animation-delay.s]="drop.delay"></span>
+        }
+      </div>
       <div class="room-shade"></div>
       @for (section of sections; track section.id) {
         <button class="hotspot" type="button" [attr.data-section]="section.id"
