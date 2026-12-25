@@ -36,10 +36,10 @@
       }
       <div class="avatar" id="avatar" aria-hidden="true"
         [style.left.%]="position().x" [style.top.%]="position().y">
-        <canvas #sprite id="sprite" width="18" height="24"></canvas>
+        <canvas #sprite id="sprite" width="26" height="32"></canvas>
       </div>
       @if (nearby(); as section) {
-        <div class="interaction" [style.left.%]="position().x" [style.top.%]="position().y - 8.5" aria-hidden="true">
+        <div class="interaction" [style.left.%]="position().x" [style.top.%]="position().y - 11" aria-hidden="true">
           <kbd>E</kbd> <span>{{ section.object }}</span>
         </div>
       }

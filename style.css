@@ -145,8 +145,8 @@ h1 span { color: var(--amber); }
 .avatar {
   position: absolute;
   z-index: 2;
-  width: 5.1%;
-  transform: translate(-50%, -91%);
+  width: 6.5%;
+  transform: translate(-50%, -94%);
   pointer-events: none;
 }
 .avatar canvas { display: block; width: 100%; image-rendering: pixelated; }
@@ -234,7 +234,7 @@ dialog::backdrop { background: #080e0ed6; }
   .brand-icon { width: 23px; height: 23px; font-size: 14px; }
   .game-footer { padding: 10px 12px; gap: 9px; }
   .hotspot { gap: 2px; }
-  .avatar { width: 6.4%; }
+  .avatar { width: 8.4%; }
 }
 
 @media (pointer: coarse), (max-width: 575px) {
