@@ -1,29 +1,7 @@
-<header class="topbar shell">
-  <a class="brand" href="./" aria-label="Oficina de Madrugada, início">
-    <span class="brand-icon" aria-hidden="true">✷</span>
-    <span>OFICINA<span class="brand-dot">.</span></span>
-  </a>
-  <nav aria-label="Seções do portfólio">
-    @for (section of sections; track section.id) {
-      <button type="button" (click)="openSection(section, $event)">{{ section.title }}</button>
-    }
-  </nav>
-</header>
-
-<main class="shell">
-  <section class="heading" aria-labelledby="title">
-    <div>
-      <h1 id="title">Oficina de <span>Madrugada</span></h1>
-      <p>Um portfólio em pixel art. Explore a sala e interaja com os objetos.</p>
-    </div>
-  </section>
-
-  <section class="game" aria-label="Oficina interativa">
-    <div class="game-bar">
-      <span><span class="status-light" aria-hidden="true"></span> Oficina</span>
-      <button id="reset" type="button" (click)="reset()">Voltar ao início <span aria-hidden="true">↺</span></button>
-    </div>
+<main class="game" aria-label="Oficina interativa">
     <div class="room" id="room" #room tabindex="0" role="region" aria-label="Cenário da oficina" aria-describedby="controls">
+      <div class="room-world" [style.left.%]="position().x" [style.top.%]="position().y"
+        [style.transform]="'translate(' + (-position().x) + '%, ' + (-position().y) + '%)'">
       <img class="room-art" src="./assets/oficina.png" alt="" draggable="false" fetchpriority="high">
       <div class="window-rain" aria-hidden="true">
         @for (drop of raindrops; track $index) {
@@ -52,6 +30,7 @@
         </div>
       }
     </div>
+    </div>
     <div class="game-footer" id="controls">
       <div class="control-group keyboard-help">
         <span class="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span>
@@ -70,7 +49,7 @@
       </div>
       <div class="control-group click-help"><span class="small-pin" aria-hidden="true"></span><span>Clique em um objeto para abrir</span></div>
     </div>
-  </section>
+      <button id="reset" type="button" aria-label="Voltar ao ponto inicial" title="Voltar ao ponto inicial" (click)="reset()">↺</button>
 </main>
 
 <dialog #panel id="panel" [class.desktop-panel]="activeSection()?.id === 'projects'" [class.book-panel]="activeSection()?.id === 'about'" aria-labelledby="panel-title"
