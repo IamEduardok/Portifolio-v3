@@ -398,7 +398,30 @@ dialog::backdrop { background: #080e0ed6; }
 .pixel-login p[role=alert] { color: white; background: #682f28; padding: 4px; margin: 0; }
 .desktop-panel .desktop-folders { grid-template-columns: repeat(auto-fit,minmax(min(110px,100%),130px)); }
 .desktop-panel .desktop-folder { text-shadow: 1px 1px 2px #112437, -1px -1px 1px #283b42; }
-.desktop-panel .desktop-taskbar { background: #233a43; color: #fff3cd; }
+.desktop-panel .desktop-taskbar {
+  align-items: center; justify-content: flex-start; gap: 5px; padding: 5px 7px;
+  background: linear-gradient(#445c60,#243a41); border-top: 2px solid #a8b8a5; color: #fff3cd;
+}
+.desktop-taskbar button, .portfolio-browser button {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 34px;
+  background: #304a50; border: 2px outset #869b96; padding: 4px 8px;
+  color: #fff7de; font: 700 .76rem var(--mono);
+}
+.desktop-taskbar .task-home { color: #ffe0a1; }
+.task-app[aria-pressed="true"] { border-style: inset; background: #182f33; }
+.task-status { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.desktop-taskbar time { margin-left: auto; border: 1px inset #758985; padding: 6px; }
+.chrome-icon {
+  display: inline-grid; place-items: center; width: 35px; height: 35px;
+  background: conic-gradient(from -45deg,#dc664f 0 33%,#f3c556 33% 66%,#64a078 66%);
+  clip-path: polygon(28% 0,72% 0,72% 7%,88% 7%,88% 18%,96% 18%,96% 30%,100% 30%,100% 70%,92% 70%,92% 84%,78% 84%,78% 94%,66% 94%,66% 100%,30% 100%,30% 94%,16% 94%,16% 84%,7% 84%,7% 72%,0 72%,0 28%,8% 28%,8% 16%,18% 16%,18% 7%,28% 7%);
+}
+.chrome-icon::after { content: ''; width: 36%; height: 36%; border: 2px solid #e2ecd6; background: #3679ad; border-radius: 45%; }
+.chrome-icon.small { width: 19px; height: 19px; flex-shrink: 0; }
+.portfolio-browser { background: #192d30; border: 2px solid #91aaa0; box-shadow: 3px 4px #10202580; }
+.portfolio-browser header { display: flex; align-items: center; gap: 5px; padding: 4px; }
+.portfolio-browser strong { flex: 1; font: 700 .8rem var(--mono); }
+.portfolio-browser iframe { display: block; width: 100%; height: clamp(285px,55vh,560px); border: 0; background: white; }
 @media (max-width: 540px) {
   .monitor-case { padding-left: 62px; }
   .password-note { left: 1%; padding: 9px 4px; font-size: .65rem; }

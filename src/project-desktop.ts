@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, OnDestroy, signal } from '@angular/core';
 import { projects } from './projects';
 
 @Component({
@@ -19,7 +19,11 @@ import { projects } from './projects';
         </form>
       } @else {
     <div class="project-desktop">
+      <div [hidden]="browserState() === 'open'">
       <ul class="desktop-folders" aria-label="Pastas de projetos">
+        <li><button type="button" class="desktop-folder" (click)="openBrowser($event)">
+          <span class="chrome-icon" aria-hidden="true"></span><span>Google Chrome</span>
+        </button></li>
         @for (project of projects; track project.name) {
           <li>
             <button type="button" class="desktop-folder" [attr.aria-expanded]="selected() === project"
@@ -49,17 +53,59 @@ import { projects } from './projects';
           </div>
         </article>
       }
+      </div>
+      @if (browserState() !== 'closed') {
+        <article class="portfolio-browser" [hidden]="browserState() !== 'open'" aria-label="Google Chrome">
+          <header><span class="chrome-icon small" aria-hidden="true"></span><strong>Portfólio de Eduardo</strong>
+            <button type="button" aria-label="Minimizar navegador" (click)="hideBrowser('minimized')">−</button>
+            <button type="button" aria-label="Fechar navegador" (click)="hideBrowser('closed')">×</button>
+          </header>
+          <iframe src="assets/portfolio-v2/index.html" title="Portfólio de José Eduardo"></iframe>
+        </article>
+      }
     </div>
     <footer class="desktop-taskbar">
-      <span>{{ projects.length }} pastas</span>
-      <span role="status">{{ selected()?.name ?? '' }}</span>
+      <button class="task-home" type="button" (click)="showDesktop()">▦ Mesa</button>
+      <button #chromeTask class="task-app" type="button" (click)="toggleBrowser($event)"
+        [attr.aria-pressed]="browserState() === 'open'" aria-label="Google Chrome">
+        <span class="chrome-icon small" aria-hidden="true"></span> Chrome
+      </button>
+      <span class="task-status" role="status">{{ browserState() === 'open' ? 'Portfólio' : selected()?.name }}</span>
+      <time>{{ clock() }}</time>
     </footer>
       }
       </div>
     </div>
   `,
 })
-export class ProjectDesktop {
+export class ProjectDesktop implements OnDestroy {
+  readonly browserState = signal<'closed' | 'open' | 'minimized'>('closed');
+  private readonly formatter = new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit' });
+  readonly clock = signal(this.formatter.format(new Date()));
+  private readonly timer = window.setInterval(() => this.clock.set(this.formatter.format(new Date())), 15000);
+  private browserOpener?: HTMLElement;
+
+  ngOnDestroy(): void { window.clearInterval(this.timer); }
+
+  openBrowser(event: Event): void {
+    this.browserOpener = event.currentTarget as HTMLElement;
+    this.browserState.set('open');
+  }
+
+  hideBrowser(state: 'minimized' | 'closed'): void {
+    this.browserState.set(state);
+    requestAnimationFrame(() => this.browserOpener?.focus());
+  }
+
+  toggleBrowser(event: Event): void {
+    if (this.browserState() === 'open') this.browserState.set('minimized');
+    else this.openBrowser(event);
+  }
+
+  showDesktop(): void {
+    if (this.browserState() === 'open') this.browserState.set('minimized');
+    this.selected.set(undefined);
+  }
   readonly password = 'madrugada';
   readonly invalid = signal(false);
   readonly unlocked = signal(false);
