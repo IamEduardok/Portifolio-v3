@@ -86,6 +86,12 @@ export class Workshop implements AfterViewInit, OnDestroy {
     if (this.panel().nativeElement.open) return;
     this.activeSection.set(undefined);
     this.trigger?.focus({ preventScroll: true });
+    this.trigger = undefined;
+  }
+
+  closePanel(): void {
+    this.panel().nativeElement.close();
+    this.restoreFocus();
   }
 
   closeOnBackdrop(event: MouseEvent): void {
@@ -94,7 +100,7 @@ export class Workshop implements AfterViewInit, OnDestroy {
     const bounds = panel.getBoundingClientRect();
     if (event.clientX < bounds.left || event.clientX > bounds.right ||
         event.clientY < bounds.top || event.clientY > bounds.bottom) {
-      panel.close();
+      this.closePanel();
     }
   }
 

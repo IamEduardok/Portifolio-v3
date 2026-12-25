@@ -77,7 +77,7 @@
   (close)="restoreFocus()" (click)="closeOnBackdrop($event)">
   <div class="panel-header">
     <span>{{ activeSection()?.object }}</span>
-    <form method="dialog"><button type="submit" class="close" aria-label="Fechar painel" autofocus>×</button></form>
+    <button type="button" class="close" aria-label="Fechar painel" autofocus (click)="closePanel()">×</button>
   </div>
   <div class="panel-body">
     <h2 id="panel-title">{{ activeSection()?.id === 'projects' ? 'Área de trabalho' : activeSection()?.title }}</h2>
