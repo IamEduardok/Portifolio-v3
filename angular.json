@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "cli": { "analytics": false },
+  "projects": {
+    "oficina": {
+      "projectType": "application",
+      "root": "",
+      "sourceRoot": "src",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "outputPath": "dist/oficina",
+            "browser": "src/main.ts",
+            "index": "index.html",
+            "tsConfig": "tsconfig.json",
+            "styles": ["style.css"],
+            "assets": [{ "glob": "**/*", "input": "assets", "output": "assets" }]
+          },
+          "configurations": {
+            "development": { "optimization": false, "sourceMap": true }
+          }
+        },
+        "serve": {
+          "builder": "@angular/build:dev-server",
+          "options": { "buildTarget": "oficina:build:development" }
+        }
+      }
+    }
+  }
+}
