@@ -51,14 +51,15 @@
       <button id="reset" type="button" aria-label="Voltar ao ponto inicial" title="Voltar ao ponto inicial" (click)="reset()">↺</button>
 </main>
 
-<dialog #panel id="panel" [class.desktop-panel]="activeSection()?.id === 'projects'" [class.book-panel]="activeSection()?.id === 'about'" aria-labelledby="panel-title"
+<dialog #panel id="panel" [class.desktop-panel]="activeSection()?.id === 'projects'" [class.book-panel]="activeSection()?.id === 'about'"
+  [class.object-panel]="activeSection()?.id !== 'projects'" [attr.aria-label]="activeSection()?.title"
   (close)="restoreFocus()" (click)="closeOnBackdrop($event)">
-  <div class="panel-header">
-    <span>{{ activeSection()?.object }}</span>
-    <button type="button" class="close" aria-label="Fechar painel" autofocus (click)="closePanel()">×</button>
-  </div>
+  @if (activeSection()?.id === 'projects') {
+    <div class="panel-header"><button type="button" class="close" aria-label="Fechar computador" (click)="closePanel()">×</button></div>
+  } @else {
+    <button type="button" class="object-back" (click)="closePanel()">Voltar à sala</button>
+  }
   <div class="panel-body">
-    <h2 id="panel-title">{{ activeSection()?.id === 'projects' ? 'Área de trabalho' : activeSection()?.title }}</h2>
     @switch (activeSection()?.id) {
       @case ('projects') {
         <app-project-desktop />
