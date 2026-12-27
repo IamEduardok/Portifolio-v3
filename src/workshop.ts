@@ -1,12 +1,14 @@
-import { AfterViewInit, Component, ElementRef, OnDestroy, signal, viewChild } from '@angular/core';
+import { AfterViewInit, ChangeDetectorRef, Component, ElementRef, inject, OnDestroy, signal, viewChild } from '@angular/core';
 import { drawAvatar, type Direction } from './avatar';
 import { ProjectDesktop } from './project-desktop';
 import { AboutBook } from './about-book';
 import { ContactRadio } from './contact-radio';
 import { IntroDialogue } from './intro-dialogue';
+import { ExperienceBoard } from './experience-board';
 
 const sections = [
   { id: 'projects', title: 'Projetos', object: 'Computador', x: 22, y: 35, approachX: 24 },
+  { id: 'experience', title: 'Experiência', object: 'Quadro de entregas', x: 37.8, y: 18.2, approachX: 41 },
   { id: 'about', title: 'Sobre mim', object: 'Caderno', x: 59.5, y: 36, approachX: 59.5 },
   { id: 'contact', title: 'Contato', object: 'Rádio', x: 80.5, y: 35, approachX: 80.5 },
 ] as const;
@@ -23,7 +25,7 @@ const keys = new Map<string, Direction>([
 @Component({
   selector: 'app-workshop',
   templateUrl: './workshop.html',
-  imports: [ProjectDesktop, AboutBook, ContactRadio, IntroDialogue],
+  imports: [ProjectDesktop, AboutBook, ContactRadio, IntroDialogue, ExperienceBoard],
   host: {
     '(document:keydown)': 'onKeyDown($event)',
     '(document:keyup)': 'onKeyUp($event)',
@@ -53,7 +55,9 @@ export class Workshop implements AfterViewInit, OnDestroy {
   readonly nearby = signal<Section | undefined>(undefined);
   private readonly room = viewChild.required<ElementRef<HTMLElement>>('room');
   private readonly panel = viewChild.required<ElementRef<HTMLDialogElement>>('panel');
+  private readonly boardPreview = viewChild.required<ElementRef<HTMLElement>>('boardPreview');
   private readonly sprite = viewChild.required<ElementRef<HTMLCanvasElement>>('sprite');
+  private readonly changeDetector = inject(ChangeDetectorRef);
   private readonly heldKeys = new Map<string, Direction>();
   private readonly pointers = new Map<number, Direction>();
   private readonly reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -63,6 +67,7 @@ export class Workshop implements AfterViewInit, OnDestroy {
   private stride = 0;
   private previousFrame = 0;
   private frameId?: number;
+  private boardZoom?: Animation;
 
   ngAfterViewInit(): void {
     this.context = this.sprite().nativeElement.getContext('2d');
@@ -71,6 +76,7 @@ export class Workshop implements AfterViewInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.clearMovement();
+    this.boardZoom?.cancel();
   }
 
   openSection(section: Section, event: Event): void {
@@ -83,11 +89,26 @@ export class Workshop implements AfterViewInit, OnDestroy {
     this.clearMovement();
     this.trigger = trigger;
     this.activeSection.set(section);
+    const preview = section.id === 'experience' ? this.boardPreview().nativeElement.getBoundingClientRect() : undefined;
+    if (preview) this.changeDetector.detectChanges();
     panel.showModal();
+    if (!preview || this.reducedMotion.matches) return;
+
+    const bounds = panel.getBoundingClientRect();
+    const x = preview.x + preview.width / 2 - (bounds.x + bounds.width / 2);
+    const y = preview.y + preview.height / 2 - (bounds.y + bounds.height / 2);
+    const scale = preview.width / bounds.width;
+    this.boardZoom = panel.animate(
+      [{ transform: `translate(${x}px, ${y}px) scale(${scale})`, opacity: 0.65 },
+        { transform: 'none', opacity: 1 }],
+      { duration: 260, easing: 'cubic-bezier(.2,.75,.25,1)' },
+    );
   }
 
   restoreFocus(): void {
     if (this.panel().nativeElement.open) return;
+    this.boardZoom?.cancel();
+    this.boardZoom = undefined;
     this.activeSection.set(undefined);
     this.trigger?.focus({ preventScroll: true });
     this.trigger = undefined;
@@ -101,6 +122,10 @@ export class Workshop implements AfterViewInit, OnDestroy {
   closeOnBackdrop(event: MouseEvent): void {
     const panel = this.panel().nativeElement;
     if (event.target !== panel) return;
+    if (this.activeSection()?.id === 'experience') {
+      this.closePanel();
+      return;
+    }
     const bounds = panel.getBoundingClientRect();
     if (event.clientX < bounds.left || event.clientX > bounds.right ||
         event.clientY < bounds.top || event.clientY > bounds.bottom) {

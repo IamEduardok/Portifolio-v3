@@ -1,3 +1,10 @@
+@font-face {
+  font-family: 'Pixelify Sans';
+  src: url('./assets/experience/PixelifySans.ttf') format('truetype');
+  font-weight: 400 700;
+  font-display: swap;
+}
+
 :root {
   color-scheme: dark;
   font-family: "Trebuchet MS", system-ui, sans-serif;
@@ -8,6 +15,7 @@
   --amber: #efba7d;
   --mint: #94d7bd;
   --mono: "Cascadia Mono", Consolas, monospace;
+  --pixel: 'Pixelify Sans', var(--mono);
 }
 
 * { box-sizing: border-box; }
@@ -192,6 +200,40 @@ h1 span { color: var(--amber); }
   white-space: nowrap;
 }
 .hotspot:hover .pin-label, .hotspot.near .pin-label { background: var(--amber); color: #20150e; }
+
+.board-hotspot {
+  width: 11%;
+  min-width: 52px;
+  min-height: 44px;
+  padding: 0;
+  align-content: center;
+}
+.board-preview {
+  display: grid;
+  place-items: start center;
+  width: 100%;
+  aspect-ratio: 8 / 5;
+  padding-top: 8%;
+  background: url('./assets/experience/board.png') center / 100% 100% no-repeat;
+  image-rendering: pixelated;
+}
+.board-preview > span {
+  padding: 1px 3px;
+  background: #38251a;
+  color: #ffe0aa;
+  box-shadow: 1px 1px #140f10, inset 0 1px #986241;
+  font: 600 clamp(.61rem, 1.35vw, 1.15rem)/1 var(--pixel);
+}
+.board-hotspot .pin-label {
+  position: absolute;
+  top: 100%;
+  margin-top: 1px;
+}
+.board-hotspot:is(:hover, :focus-visible, .near) .board-preview {
+  filter: brightness(1.16) drop-shadow(0 0 5px #efba7d80);
+}
+.board-hotspot:focus-visible .pin-label { background: var(--amber); color: #20150e; }
+
 .avatar {
   position: absolute;
   z-index: 2;
@@ -254,6 +296,35 @@ dialog::backdrop { background: #080e0ed6; }
 dialog.object-panel { border: 0; box-shadow: none; background: transparent; padding: 0; }
 dialog.object-panel .panel-body { padding: 0; }
 .object-panel::backdrop { background: #091311ad; }
+
+dialog.experience-panel {
+  width: min(1140px, calc(100% - 56px));
+  height: min(720px, calc(100% - 56px));
+  max-width: none;
+  max-height: none;
+  border: 0;
+  overflow: hidden;
+  background: transparent;
+  box-shadow: none;
+  color-scheme: light;
+}
+.experience-panel::backdrop { background: #090f10ca; }
+.experience-panel .panel-body {
+  height: 100%;
+  min-height: 0;
+  padding: 0;
+}
+
+@media (max-width: 700px), (pointer: coarse) and (max-height: 540px) {
+  dialog.experience-panel {
+    inset: 0;
+    width: 100%;
+    height: 100dvh;
+    margin: 0;
+    padding: 0 max(6px, env(safe-area-inset-right)) 0 max(6px, env(safe-area-inset-left));
+  }
+}
+
 .desktop-panel .panel-header { justify-content: flex-end; }
 .object-back { position: absolute; left: 6px; top: 6px; z-index: 2; padding: 6px;
   background: #182120; color: #ffedce; border: 1px solid #899687; }
@@ -480,6 +551,7 @@ dialog.object-panel .panel-body { padding: 0; }
   .brand-icon { width: 23px; height: 23px; font-size: 14px; }
   .game-footer { padding: 10px 12px; gap: 9px; }
   .hotspot { gap: 2px; }
+  .board-hotspot .pin-label { top: calc(100% - 6px); padding: 3px 5px; }
   .avatar { width: 8.4%; }
 }
 

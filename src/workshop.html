@@ -15,8 +15,14 @@
         <button class="hotspot" type="button" [attr.data-section]="section.id"
           [attr.aria-label]="section.object + ', abrir ' + section.title"
           [style.left.%]="section.x" [style.top.%]="section.y"
-          [class.near]="nearby() === section" (click)="openSection(section, $event)">
-          <span class="pin" aria-hidden="true"></span><span class="pin-label">{{ section.title }}</span>
+          [class.near]="nearby() === section" [class.board-hotspot]="section.id === 'experience'"
+          (click)="openSection(section, $event)">
+          @if (section.id === 'experience') {
+            <span #boardPreview class="board-preview" aria-hidden="true"><span>Entregas</span></span>
+          } @else {
+            <span class="pin" aria-hidden="true"></span>
+          }
+          <span class="pin-label">{{ section.title }}</span>
         </button>
       }
       <div class="avatar" id="avatar" aria-hidden="true"
@@ -53,11 +59,12 @@
 <app-intro-dialogue (finished)="room.focus()" />
 
 <dialog #panel id="panel" [class.desktop-panel]="activeSection()?.id === 'projects'" [class.book-panel]="activeSection()?.id === 'about'"
-  [class.object-panel]="activeSection()?.id !== 'projects'" [attr.aria-label]="activeSection()?.title"
+  [class.experience-panel]="activeSection()?.id === 'experience'"
+  [class.object-panel]="activeSection()?.id === 'about' || activeSection()?.id === 'contact'" [attr.aria-label]="activeSection()?.title"
   (close)="restoreFocus()" (click)="closeOnBackdrop($event)">
   @if (activeSection()?.id === 'projects') {
     <div class="panel-header"><button type="button" class="close" aria-label="Fechar computador" (click)="closePanel()">×</button></div>
-  } @else {
+  } @else if (activeSection()?.id !== 'experience') {
     <button type="button" class="object-back" (click)="closePanel()">Voltar à sala</button>
   }
   <div class="panel-body">
@@ -70,6 +77,9 @@
       }
       @case ('contact') {
         <app-contact-radio />
+      }
+      @case ('experience') {
+        <app-experience-board (dismiss)="closePanel()" />
       }
     }
   </div>
