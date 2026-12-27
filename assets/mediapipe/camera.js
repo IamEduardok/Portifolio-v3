@@ -105,8 +105,8 @@ function track(current, updateHands) {
         if (input.width !== width || input.height !== height) {
           input.width = width;
           input.height = height;
-          capture.setTransform(-1, 0, 0, 1, width, 0);
         }
+        capture.setTransform(-1, 0, 0, 1, width, 0);
         capture.drawImage(video, 0, 0, width, height);
         const result = detector.detectForVideo(input, now);
         if (overlay.width !== innerWidth || overlay.height !== innerHeight) {

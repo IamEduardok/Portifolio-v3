@@ -458,6 +458,9 @@ dialog.object-panel .panel-body { padding: 0; }
 .portfolio-browser strong { flex: 1; font: 700 .8rem var(--mono); }
 .portfolio-browser iframe, .resume-reader { display: block; width: 100%; height: clamp(285px,55vh,560px); }
 .portfolio-browser iframe { border: 0; background: white; }
+.mediapipe-window { position: relative; }
+.mediapipe-window iframe { height: clamp(310px, 62dvh, 620px); background: #141b20; }
+.mediapipe-window > button { position: absolute; right: 7px; bottom: 7px; }
 .resume-reader { overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; }
 @media (max-width: 540px) {
   .monitor-case { padding-left: 62px; }

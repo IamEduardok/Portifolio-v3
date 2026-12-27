@@ -1,11 +1,10 @@
 import { Component, ElementRef, OnDestroy, signal, viewChild } from '@angular/core';
 import { projects } from './projects';
 import { ResumeFile } from './resume-file';
-import { GestureDemo } from './gesture-demo';
 
 @Component({
   selector: 'app-project-desktop',
-  imports: [ResumeFile, GestureDemo],
+  imports: [ResumeFile],
   template: `
     <div class="monitor-case">
       <aside class="password-note">Senha<br><strong>{{ password }}</strong></aside>
@@ -26,7 +25,7 @@ import { GestureDemo } from './gesture-demo';
       <ul class="desktop-folders" [hidden]="resumeOpen()" aria-label="Aplicativos e pastas de projetos">
         @if (!projectsOnly()) {
         <li><button #demoShortcut type="button" class="desktop-folder" (click)="openDemo()">
-          <span class="demo-icon" aria-hidden="true">✋</span><span>Demo MediaPipe</span>
+          <span class="demo-icon" aria-hidden="true">✋</span><span>MediaPipe</span>
         </button></li>
         <li><button type="button" class="desktop-folder" (click)="openBrowser($event)">
           <span class="chrome-icon" aria-hidden="true"></span><span>Google Chrome</span>
@@ -86,11 +85,9 @@ import { GestureDemo } from './gesture-demo';
       }
       </div>
       @if (demoOpen()) {
-        <article class="portfolio-browser" aria-labelledby="gesture-demo-title">
-          <header><strong id="gesture-demo-title">MediaPipe · Controle por gestos</strong>
-            <button type="button" aria-label="Fechar demo" (click)="closeDemo()">×</button>
-          </header>
-          <app-gesture-demo />
+        <article class="portfolio-browser mediapipe-window" aria-label="MediaPipe">
+          <iframe src="assets/mediapipe/index.html" title="Interface Espacial do MediaPipe" allow="camera"></iframe>
+          <button type="button" aria-label="Fechar MediaPipe" (click)="closeDemo()">×</button>
         </article>
       }
       @if (browserState() !== 'closed') {
@@ -115,7 +112,7 @@ import { GestureDemo } from './gesture-demo';
         <nav id="start-links" class="start-links" aria-label="Iniciar" [hidden]="!startOpen()">
           <strong>Iniciar</strong>
           <button type="button" (click)="startOpen.set(false); openBrowser($event, startButton)"><span class="chrome-icon small"></span>Chrome</button>
-          <button type="button" (click)="openDemo(); startButton.focus()"><span aria-hidden="true">✋</span>Demo MediaPipe</button>
+          <button type="button" (click)="openDemo(); startButton.focus()"><span aria-hidden="true">✋</span>MediaPipe</button>
           <button type="button" (click)="showDesktop(); projectsOnly.set(true); startButton.focus()"><span class="folder-icon"></span>Projetos</button>
           <button type="button" (click)="showDesktop(); openResume(); startButton.focus()"><img src="assets/resume-pixel.svg" alt="">Currículo</button>
           <a href="https://github.com/IamEduardok" target="_blank" rel="noopener noreferrer" (click)="startOpen.set(false); startButton.focus()"><img src="assets/github-pixel.svg" alt="">GitHub</a>
@@ -127,7 +124,7 @@ import { GestureDemo } from './gesture-demo';
         [attr.aria-pressed]="browserState() === 'open'" aria-label="Google Chrome">
         <span class="chrome-icon small" aria-hidden="true"></span> Chrome
       </button>
-      <span class="task-status" role="status">{{ demoOpen() ? 'Demo MediaPipe' : browserState() === 'open' ? 'Portfólio' : resumeOpen() ? 'Currículo' : selected()?.name }}</span>
+      <span class="task-status" role="status">{{ demoOpen() ? 'MediaPipe' : browserState() === 'open' ? 'Portfólio' : resumeOpen() ? 'Currículo' : selected()?.name }}</span>
       <time>{{ clock() }}</time>
     </footer>
       }
