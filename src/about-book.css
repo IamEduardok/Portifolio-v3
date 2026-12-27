@@ -17,6 +17,7 @@
 .ornament { color: #875032; font-size: 1.6rem; }
 .prose { position: relative; background: linear-gradient(90deg,#c3a882,#f5e7ca 12%,#e8d3ad); }
 .prose p { margin: 0; color: #382f24; font: clamp(.91rem, 2.1vw, 1.08rem)/1.48 Georgia,serif; }
+.prose p + p { margin-top: .85em; }
 .leaf small { font: .7rem var(--mono); color: #63503c; }
 .prose small { align-self: flex-end; margin-top: 12px; }
 .turning-leaf {
@@ -32,4 +33,17 @@
 .book-controls button { background: #273d37; color: #ffedce; border: 2px outset #899687;
   padding: 8px 12px; font: bold .8rem var(--mono); }
 .book-controls button:disabled { color: #a3ada5; background: #29322d; cursor: default; }
-@media (prefers-reduced-motion: reduce) { .turning-leaf { animation: none; } }
+
+@media (max-width: 540px) {
+  .book-spread { grid-template-columns: 1fr; }
+  .leaf { min-height: 0; padding: 16px 20px; }
+  .chapter { padding-block: 10px 14px; }
+  .chapter h3 { margin: 4px 0 7px; }
+  .prose { min-height: 14rem; }
+  .turning-leaf, .turning-leaf.back { left: 6px; right: 6px; }
+  .book-controls button { min-height: 44px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .turning-leaf, .turning-leaf.back { animation: none; }
+}

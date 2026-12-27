@@ -12,7 +12,9 @@ import { Component, signal } from '@angular/core';
             <small>José Eduardo</small>
           </div>
           <div class="leaf prose">
-            <p>{{ chapters[index()].text }}</p>
+            @for (paragraph of chapters[index()].paragraphs; track $index) {
+              <p>{{ paragraph }}</p>
+            }
             <small>{{ index() + 1 }} / {{ chapters.length }}</small>
           </div>
         </div>
@@ -32,9 +34,31 @@ import { Component, signal } from '@angular/core';
 })
 export class AboutBook {
   readonly chapters = [
-    { title: 'Quem sou', text: 'Sou José Eduardo, desenvolvedor full stack. Gosto de acompanhar uma ideia desde a primeira tela até as regras de negócio e a API que fazem tudo funcionar.' },
-    { title: 'Na prática', text: 'Trabalho com Angular, Ionic, C# e .NET. Já desenvolvi interfaces e APIs para bonificações e precificação por estado, além de fluxos de cadastro, permissões e recuperação de senha.' },
-    { title: 'O que me move', text: 'Quero aprofundar minha experiência com arquitetura e integrações. Nos meus projetos autorais, exploro visão computacional e interfaces interativas, como a aplicação que permite desenhar e manipular objetos 3D com as mãos.' },
+    {
+      title: 'Quem sou',
+      paragraphs: [
+        'Sou José Eduardo, estudante de Engenharia de Computação e desenvolvedor full stack.',
+        'Minha stack inclui Python, Java, Node.js, C#/.NET, Angular, Ionic, JavaScript, TypeScript, HTML, CSS, RxJS, Capacitor, SQL, APIs REST e Git.',
+      ],
+    },
+    {
+      title: 'Como comecei',
+      paragraphs: [
+        'Eu queria muito saber como se fazia um app e o que acontecia por trás dele. Fui atrás do meu primeiro curso de programação e me apaixonei.',
+      ],
+    },
+    {
+      title: 'O que faço hoje',
+      paragraphs: [
+        'No estágio, trabalho com APIs e interfaces. Por conta própria, desenvolvo o Storeflow, um SaaS de gestão de varejo. Aquela curiosidade sobre o que há por trás continua comigo.',
+      ],
+    },
+    {
+      title: 'Fora do código',
+      paragraphs: [
+        'Gosto de surfar, sou cinéfilo e gosto de gatos. Ou seja: se não estou no código, posso estar no mar ou vendo um filme.',
+      ],
+    },
   ];
   readonly index = signal(0);
   readonly backwards = signal(false);
