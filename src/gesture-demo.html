@@ -1,0 +1,33 @@
+<div class="demo">
+  <div class="about-demo">
+    <strong>DEMO WEB</strong>
+    <p>A versão completa também tem menu por gestos, paleta de cores e outras formas 3D.
+      <a href="https://github.com/IamEduardok/MediaPipeProjeto" target="_blank" rel="noopener noreferrer">Ver projeto completo ↗</a>
+    </p>
+  </div>
+  <div class="demo-toolbar" role="group" aria-label="Ferramentas">
+    <button type="button" [attr.aria-pressed]="tool() === 'draw'" (click)="select('draw')">Desenhar</button>
+    <button type="button" [attr.aria-pressed]="tool() === 'cube'" (click)="select('cube')">Cubo</button>
+    @if (tool() === 'draw') { <button type="button" (click)="clear()">Limpar</button> }
+  </div>
+  <p class="instructions">{{ tool() === 'draw' ? 'Clique e arraste para desenhar.' : 'Use o controle abaixo para redimensionar o cubo.' }}</p>
+  <div class="demo-stage">
+    <canvas #drawing width="640" height="480" [hidden]="tool() !== 'draw'" aria-label="Área de desenho"
+      (pointerdown)="pointerDown($event)" (pointermove)="pointerMove($event)" (pointerup)="pointerUp($event)"
+      (pointercancel)="pointerUp($event)" (lostpointercapture)="pointerUp($event)"></canvas>
+    @if (tool() === 'cube') {
+      <svg class="demo-cube" viewBox="0 0 120 120" role="img" aria-label="Cubo isométrico"
+        [style.transform]="'scale(' + size() / 100 + ')'">
+        <path fill="#b4e4c5" d="M60 12 105 37 60 64 15 37Z"/>
+        <path fill="#6aa691" d="M15 37 60 64 60 113 15 86Z"/>
+        <path fill="#3d766c" d="M60 64 105 37 105 86 60 113Z"/>
+      </svg>
+    }
+  </div>
+  @if (tool() === 'cube') {
+    <label class="cube-size">Tamanho
+      <input #range type="range" min="50" max="175" [value]="size()" (input)="resize(range.valueAsNumber)">
+      <output>{{ size() }}%</output>
+    </label>
+  }
+</div>

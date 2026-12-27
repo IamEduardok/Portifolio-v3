@@ -1,10 +1,11 @@
-import { Component, OnDestroy, signal } from '@angular/core';
+import { Component, ElementRef, OnDestroy, signal, viewChild } from '@angular/core';
 import { projects } from './projects';
 import { ResumeFile } from './resume-file';
+import { GestureDemo } from './gesture-demo';
 
 @Component({
   selector: 'app-project-desktop',
-  imports: [ResumeFile],
+  imports: [ResumeFile, GestureDemo],
   template: `
     <div class="monitor-case">
       <aside class="password-note">Senha<br><strong>{{ password }}</strong></aside>
@@ -21,9 +22,12 @@ import { ResumeFile } from './resume-file';
         </form>
       } @else {
     <div class="project-desktop">
-      <div [hidden]="browserState() === 'open'">
+      <div [hidden]="browserState() === 'open' || demoOpen()">
       <ul class="desktop-folders" [hidden]="resumeOpen()" aria-label="Aplicativos e pastas de projetos">
         @if (!projectsOnly()) {
+        <li><button #demoShortcut type="button" class="desktop-folder" (click)="openDemo()">
+          <span class="demo-icon" aria-hidden="true">✋</span><span>Demo MediaPipe</span>
+        </button></li>
         <li><button type="button" class="desktop-folder" (click)="openBrowser($event)">
           <span class="chrome-icon" aria-hidden="true"></span><span>Google Chrome</span>
         </button></li>
@@ -81,6 +85,14 @@ import { ResumeFile } from './resume-file';
         </article>
       }
       </div>
+      @if (demoOpen()) {
+        <article class="portfolio-browser" aria-labelledby="gesture-demo-title">
+          <header><strong id="gesture-demo-title">MediaPipe · Controle por gestos</strong>
+            <button type="button" aria-label="Fechar demo" (click)="closeDemo()">×</button>
+          </header>
+          <app-gesture-demo />
+        </article>
+      }
       @if (browserState() !== 'closed') {
         <article class="portfolio-browser" [hidden]="browserState() !== 'open'" aria-label="Google Chrome">
           <header><span class="chrome-icon small" aria-hidden="true"></span><strong>Portfólio de Eduardo</strong>
@@ -103,6 +115,7 @@ import { ResumeFile } from './resume-file';
         <nav id="start-links" class="start-links" aria-label="Iniciar" [hidden]="!startOpen()">
           <strong>Iniciar</strong>
           <button type="button" (click)="startOpen.set(false); openBrowser($event, startButton)"><span class="chrome-icon small"></span>Chrome</button>
+          <button type="button" (click)="openDemo(); startButton.focus()"><span aria-hidden="true">✋</span>Demo MediaPipe</button>
           <button type="button" (click)="showDesktop(); projectsOnly.set(true); startButton.focus()"><span class="folder-icon"></span>Projetos</button>
           <button type="button" (click)="showDesktop(); openResume(); startButton.focus()"><img src="assets/resume-pixel.svg" alt="">Currículo</button>
           <a href="https://github.com/IamEduardok" target="_blank" rel="noopener noreferrer" (click)="startOpen.set(false); startButton.focus()"><img src="assets/github-pixel.svg" alt="">GitHub</a>
@@ -114,7 +127,7 @@ import { ResumeFile } from './resume-file';
         [attr.aria-pressed]="browserState() === 'open'" aria-label="Google Chrome">
         <span class="chrome-icon small" aria-hidden="true"></span> Chrome
       </button>
-      <span class="task-status" role="status">{{ browserState() === 'open' ? 'Portfólio' : resumeOpen() ? 'Currículo' : selected()?.name }}</span>
+      <span class="task-status" role="status">{{ demoOpen() ? 'Demo MediaPipe' : browserState() === 'open' ? 'Portfólio' : resumeOpen() ? 'Currículo' : selected()?.name }}</span>
       <time>{{ clock() }}</time>
     </footer>
       }
@@ -123,6 +136,18 @@ import { ResumeFile } from './resume-file';
   `,
 })
 export class ProjectDesktop implements OnDestroy {
+  readonly demoOpen = signal(false);
+  private readonly demoShortcut = viewChild<ElementRef<HTMLButtonElement>>('demoShortcut');
+
+  openDemo(): void {
+    this.showDesktop();
+    this.demoOpen.set(true);
+  }
+
+  closeDemo(): void {
+    this.demoOpen.set(false);
+    requestAnimationFrame(() => this.demoShortcut()?.nativeElement.focus());
+  }
   readonly startOpen = signal(false);
   readonly projectsOnly = signal(false);
 
@@ -157,6 +182,7 @@ export class ProjectDesktop implements OnDestroy {
   ngOnDestroy(): void { window.clearInterval(this.timer); }
 
   openBrowser(event: Event, opener = event.currentTarget as HTMLElement): void {
+    this.demoOpen.set(false);
     this.browserOpener = opener;
     this.browserState.set('open');
   }
@@ -172,6 +198,7 @@ export class ProjectDesktop implements OnDestroy {
   }
 
   showDesktop(): void {
+    this.demoOpen.set(false);
     this.startOpen.set(false);
     this.projectsOnly.set(false);
     this.resumeOpen.set(false);

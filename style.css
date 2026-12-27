@@ -451,6 +451,8 @@ dialog.object-panel .panel-body { padding: 0; }
 }
 .chrome-icon::after { content: ''; width: 36%; height: 36%; border: 2px solid #e2ecd6; background: #3679ad; border-radius: 45%; }
 .chrome-icon.small { width: 19px; height: 19px; flex-shrink: 0; }
+.demo-icon { display: grid; place-items: center; width: 35px; height: 35px;
+  background: #284c4a; border: 2px outset #8bc6ad; font-size: 20px; }
 .portfolio-browser { background: #192d30; border: 2px solid #91aaa0; box-shadow: 3px 4px #10202580; }
 .portfolio-browser header { display: flex; align-items: center; gap: 5px; padding: 4px; }
 .portfolio-browser strong { flex: 1; font: 700 .8rem var(--mono); }
