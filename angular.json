@@ -17,7 +17,10 @@
             "styles": ["style.css"],
             "assets": [
               { "glob": "**/*", "input": "assets", "output": "assets" },
-              { "glob": "*", "input": "node_modules/@mediapipe/tasks-vision/wasm", "output": "assets/mediapipe-wasm" }
+              { "glob": "*", "input": "node_modules/@mediapipe/tasks-vision/wasm", "output": "assets/mediapipe-wasm" },
+              { "glob": "vision_bundle.mjs", "input": "node_modules/@mediapipe/tasks-vision", "output": "assets/mediapipe-runtime" },
+              { "glob": "three.module.js", "input": "node_modules/three/build", "output": "assets/mediapipe-runtime" },
+              { "glob": "LICENSE", "input": "node_modules/three", "output": "assets/mediapipe-runtime" }
             ]
           },
           "configurations": {

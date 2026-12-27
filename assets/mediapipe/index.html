@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interface Espacial</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; font-family: system-ui, sans-serif; }
+
+  #camera-feed {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    object-fit: cover; z-index: 0; opacity: 0.9;
+  }
+
+  #draw-canvas { position: absolute; inset: 0; z-index: 8; pointer-events: none; }
+  #three-canvas { position: absolute; inset: 0; z-index: 6; pointer-events: none; display: none; }
+  #three-canvas.visible { display: block; }
+
+  /* --- Badges de status, cantos superiores --- */
+  .status-badge {
+    position: absolute; top: 16px; z-index: 25;
+    display: flex; align-items: center; gap: 8px;
+    padding: 8px 16px; border-radius: 999px;
+    background: rgba(255, 255, 255, 0.96); box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+    font-size: 13px; color: #333;
+  }
+  #tracking-badge { left: 16px; }
+  #fps-badge { right: 16px; }
+  #tracking-dot {
+    width: 8px; height: 8px; border-radius: 50%; background: #ef4444;
+  }
+  #tracking-dot.online { background: #22c55e; }
+
+  /* --- Navbar inferior --- */
+  #navbar {
+    position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%);
+    z-index: 25; display: flex; gap: 6px; padding: 10px;
+    border-radius: 20px; background: rgba(255, 255, 255, 0.96);
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.3);
+  }
+  .nav-item {
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    padding: 10px 16px; border-radius: 14px; cursor: pointer;
+    background: transparent; border: none; transition: background 0.12s ease;
+  }
+  .nav-item:hover, .nav-item.hovered { background: #e2e2e2; }
+  .nav-item.active { background: #d6d6d6; }
+  .nav-item img { width: 22px; height: 22px; object-fit: contain; }
+  .nav-item .fallback-icon { font-size: 20px; line-height: 1; }
+  .nav-item span.label { font-size: 11px; color: #444; }
+
+  /* --- Sub-painel de ferramentas (aparece acima da navbar em certos modos) --- */
+  #sub-panel {
+    position: absolute; bottom: 96px; left: 50%; transform: translateX(-50%);
+    z-index: 24; display: none; align-items: center; gap: 10px;
+    padding: 10px 16px; border-radius: 18px;
+    background: rgba(255, 255, 255, 0.96); box-shadow: 0 6px 24px rgba(0, 0, 0, 0.3);
+  }
+  #sub-panel.visible { display: flex; }
+  #sub-panel.hidden-content > * { display: none; }
+
+  .tool-btn {
+    background: #eee; color: #333; border: none;
+    padding: 8px 14px; border-radius: 10px; font-size: 13px; cursor: pointer;
+  }
+  .tool-btn.hovered { background: #ccc; }
+  .tool-btn.active { background: #2563eb; color: #fff; }
+
+  .color-swatch {
+    width: 30px; height: 30px; border-radius: 50%; border: 3px solid #fff;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3); cursor: pointer;
+  }
+  .color-swatch.hovered { border-color: #999; }
+  .color-swatch.active { box-shadow: 0 0 0 3px #2563eb; }
+
+  #cursor {
+    position: absolute; width: 18px; height: 18px; border-radius: 50%;
+    background: rgba(0, 200, 255, 0.85); pointer-events: none;
+    transform: translate(-50%, -50%); z-index: 30;
+    box-shadow: 0 0 12px rgba(0, 200, 255, 0.8); transition: background 0.1s ease;
+  }
+  #cursor.selecting { background: rgba(255, 85, 51, 0.9); box-shadow: 0 0 16px rgba(255, 85, 51, 0.9); }
+
+  /* --- Menu radial do Draw --- */
+  #draw-radial {
+    position: absolute; top: 50%; left: 50%; width: 0; height: 0;
+    z-index: 28; display: none;
+  }
+  #draw-radial.visible { display: block; }
+
+  #draw-radial-svg { position: absolute; top: -260px; left: -260px; width: 520px; height: 520px; overflow: visible; }
+  #draw-radial-svg line{
+
+    stroke:rgba(0,0,0,.35);
+
+    stroke-width:1.4;
+
+    stroke-dasharray:5 6;
+}
+
+  .hub-circle {
+  position: absolute;
+  width: 140px;
+  height: 140px;
+  left: -70px;
+  top: -70px;
+
+  border-radius: 50%;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  color: rgba(255,255,255,.95);
+  font-weight: 600;
+  letter-spacing: 4px;
+  font-size: 15px;
+
+  cursor: pointer;
+
+  background:
+      linear-gradient(
+          180deg,
+          rgba(255,255,255,.42),
+          rgba(255,255,255,.12)
+      );
+
+  backdrop-filter: blur(28px) saturate(180%);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+
+  border: 1px solid rgba(255,255,255,.35);
+
+  box-shadow:
+      0 20px 60px rgba(0,0,0,.18),
+      inset 0 2px 2px rgba(255,255,255,.45),
+      inset 0 -12px 30px rgba(255,255,255,.08);
+}
+.hub-circle::before{
+
+    content:"";
+
+    position:absolute;
+
+    inset:-60px;
+
+    border-radius:50%;
+
+    background:rgba(255,255,255,.35);
+
+    filter:blur(45px);
+
+    z-index:-1;
+}
+
+ .radial-item {
+
+    position:absolute;
+
+    width:76px;
+    height:76px;
+
+    border-radius:50%;
+    border:1px solid rgba(255,255,255,.45);
+
+    background:
+        linear-gradient(
+            180deg,
+            rgba(255,255,255,.38),
+            rgba(255,255,255,.12)
+        );
+
+    backdrop-filter: blur(24px) saturate(180%);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+
+    box-shadow:
+        0 12px 35px rgba(0,0,0,.15),
+        inset 0 2px 2px rgba(255,255,255,.55);
+
+    display:flex;
+    justify-content:center;
+    align-items:center;
+
+    transition:.25s;
+}
+  .radial-item:hover,
+.radial-item.hovered{
+
+    transform:scale(1.08);
+
+    border-color:rgba(255,255,255,.65);
+
+    box-shadow:
+        0 0 25px rgba(255,255,255,.35),
+        0 15px 45px rgba(0,0,0,.18);
+
+}
+  .radial-item img{
+
+    width:30px;
+    height:30px;
+
+    opacity:.92;
+
+    filter:
+        drop-shadow(0 1px 2px rgba(255,255,255,.35));
+}
+
+  .radial-item .fallback-icon { font-size: 24px; }
+  #camera-feed { transform: scaleX(-1); }
+  #tracking-canvas { position: absolute; inset: 0; pointer-events: none; }
+  #camera-gate { position: absolute; inset: 0; z-index: 40; display: grid; align-content: center; justify-items: center;
+    padding: 18px; text-align: center; color: #e9edf0; background: #141b20; }
+  #camera-retry { background: #e9edf0; color: #18242a; border: 0; border-radius: 6px; padding: 9px 14px; cursor: pointer; }
+  #draw-radial { transform: scale(var(--radial-scale, 1)); }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+  <section id="camera-gate">
+    <p id="camera-status" role="status">Aguardando permissão da câmera…</p>
+    <button id="camera-retry" type="button" hidden>Tentar novamente</button>
+  </section>
+  <div id="spatial-app" hidden>
+  <video id="camera-feed" autoplay muted playsinline aria-label="Imagem da câmera"></video>
+  <canvas id="tracking-canvas" aria-hidden="true"></canvas>
+  <canvas id="draw-canvas"></canvas>
+  <div id="three-canvas"></div>
+
+  <div id="tracking-badge" class="status-badge">
+    <div id="tracking-dot"></div>
+    <span>Tracking: <span id="tracking-text">OFF</span></span>
+  </div>
+  <div id="fps-badge" class="status-badge">
+    FPS: <span id="fps-value">--</span>
+  </div>
+
+  <div id="cursor"></div>
+
+
+  <!-- Menu radial do Draw  hub central + 7 bolhas ao redor -->
+  <div id="draw-radial">
+    <svg id="draw-radial-svg"></svg>
+    <div id="draw-hub" class="hub-circle hand-clickable">DRAW</div>
+    <button class="radial-item hand-clickable" data-action="pencil">
+      <img src="icons/draw.png" alt="">
+
+    </button>
+    <button class="radial-item hand-clickable" data-action="sphere">
+      <img src="icons/sphere.png" alt="">
+
+    </button>
+    <button class="radial-item hand-clickable" data-action="cylinder">
+      <img src="icons/cylinder.png" alt="">
+
+    </button>
+    <button class="radial-item hand-clickable" data-action="paint">
+      <img src="icons/paint.png" alt="">
+
+    </button>
+    <button class="radial-item hand-clickable" data-action="pyramid">
+      <img src="icons/pyramid.png" alt="">
+
+    </button>
+    <button class="radial-item hand-clickable" data-action="eraser">
+      <img src="icons/eraser.png" alt="">
+
+    </button>
+    <button class="radial-item hand-clickable" data-action="cube">
+      <img src="icons/cube.png" alt="">
+
+    </button>
+  </div>
+
+  <!-- Sub-painel: ferramentas de forma paleta de cor -->
+  <div id="sub-panel">
+    <div id="shape-tools" style="display:none">
+      <button class="tool-btn hand-clickable" data-shape="box">Cubo</button>
+      <button class="tool-btn hand-clickable" data-shape="sphere">Esfera</button>
+      <button class="tool-btn hand-clickable" data-shape="cylinder">Cilindro</button>
+    </div>
+    <div id="color-row" style="display:none; gap:10px; align-items:center;">
+      <button class="color-swatch hand-clickable" data-color="#2563eb" style="background:#2563eb"></button>
+      <button class="color-swatch hand-clickable" data-color="#111111" style="background:#111111"></button>
+      <button class="color-swatch hand-clickable" data-color="#ffffff" style="background:#ffffff"></button>
+      <button class="color-swatch hand-clickable" data-color="#22c55e" style="background:#22c55e"></button>
+      <button class="color-swatch hand-clickable" data-color="#ef4444" style="background:#ef4444"></button>
+      <button class="color-swatch hand-clickable" data-color="#eab308" style="background:#eab308"></button>
+    </div>
+  </div>
+
+  <!-- Navbar inferior -->
+  <nav id="navbar">
+    <button class="nav-item hand-clickable" data-nav="draw">
+      <img src="icons/draw.png" alt="">
+      <span class="fallback-icon" style="display:none"></span>
+      <span class="label">Draw</span>
+    </button>
+  </nav>
+
+  </div>
+  <script type="module" src="camera.js"></script>
+</body>
+</html>
