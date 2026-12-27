@@ -25,6 +25,7 @@
           <span class="pin-label">{{ section.title }}</span>
         </button>
       }
+      <app-workshop-cat [paused]="!hasEntered() || !!activeSection()" />
       <div class="avatar" id="avatar" aria-hidden="true"
         [style.left.%]="position().x" [style.top.%]="position().y">
         <canvas #sprite id="sprite" width="26" height="32"></canvas>
@@ -56,7 +57,7 @@
     </div>
       <button id="reset" type="button" aria-label="Voltar ao ponto inicial" title="Voltar ao ponto inicial" (click)="reset()">↺</button>
 </main>
-<app-intro-dialogue (finished)="room.focus()" />
+<app-intro-dialogue (finished)="hasEntered.set(true); room.focus()" />
 
 <dialog #panel id="panel" [class.desktop-panel]="activeSection()?.id === 'projects'" [class.book-panel]="activeSection()?.id === 'about'"
   [class.experience-panel]="activeSection()?.id === 'experience'"

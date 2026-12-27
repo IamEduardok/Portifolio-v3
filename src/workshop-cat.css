@@ -1,0 +1,100 @@
+:host { display: contents; }
+
+.cat {
+  --stroll-duration: 24s;
+  position: absolute;
+  z-index: 2;
+  top: 53%;
+  left: 69%;
+  display: grid;
+  place-items: center;
+  width: clamp(44px, 6%, 80px);
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  transform: translate(-50%, -75%);
+  animation: stroll var(--stroll-duration) linear infinite;
+  animation-play-state: var(--cat-motion, running);
+}
+
+.cat:is(:hover, :active, :focus-visible, .is-paused, .is-reacting) { --cat-motion: paused; }
+.cat:is(:hover, :focus-visible) .cat-art { filter: drop-shadow(0 0 4px #efba7d85); }
+
+.cat-art {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 8 / 5;
+  pointer-events: none;
+  animation: face-direction var(--stroll-duration) step-end infinite;
+  animation-play-state: var(--cat-motion, running);
+}
+
+.cat-art > span {
+  position: absolute;
+  inset: 0;
+  background-image: url('../assets/workshop-details/cat-sprites.png');
+  background-size: 400% 100%;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+}
+
+.cat-nap {
+  animation: show-nap var(--stroll-duration) step-end infinite;
+  animation-play-state: var(--cat-motion, running);
+}
+
+.cat-walk {
+  opacity: 0;
+  animation: show-walk var(--stroll-duration) step-end infinite, take-steps .42s step-end infinite;
+  animation-play-state: var(--cat-motion, running);
+}
+
+.cat-alert { visibility: hidden; background-position-x: 100%; }
+.cat.is-reacting :is(.cat-nap, .cat-walk) { visibility: hidden; }
+.cat.is-reacting .cat-alert { visibility: visible; }
+
+.cat-mew { position: absolute; bottom: calc(100% - 4px); pointer-events: none; }
+
+.cat-mew:not(:empty) {
+  padding: 3px 6px;
+  border: 1px solid #84674b;
+  background: #151e1b;
+  color: #ffdfb5;
+  box-shadow: 2px 2px #0008;
+  font: 700 .7rem var(--mono);
+}
+
+.cat-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* The cat walks during the two stretches between its naps. */
+@keyframes stroll {
+  0%, 10%, 77%, 100% { left: 69%; top: 53%; }
+  29%, 58% { left: 31%; top: 62%; }
+}
+@keyframes face-direction {
+  0%, 58% { transform: none; }
+  10% { transform: scaleX(-1); }
+}
+@keyframes show-nap {
+  0%, 29%, 77% { opacity: 1; }
+  10%, 58% { opacity: 0; }
+}
+@keyframes show-walk {
+  0%, 29%, 77% { opacity: 0; }
+  10%, 58% { opacity: 1; }
+}
+@keyframes take-steps {
+  0% { background-position-x: 33.333%; }
+  50% { background-position-x: 66.667%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cat, .cat-art, .cat-nap, .cat-walk { animation: none; }
+}
