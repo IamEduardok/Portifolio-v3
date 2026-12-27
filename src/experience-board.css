@@ -1,0 +1,175 @@
+:host {
+  display: block;
+  height: 100%;
+}
+
+.board {
+  --wood-dark: #251917;
+  --wood-edge: #6e432e;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  height: 100%;
+  border: 3px solid var(--wood-dark);
+  background: #4b2d22;
+  box-shadow: inset 0 0 0 2px #976345, inset 0 0 0 6px var(--wood-edge);
+}
+
+.board-header {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 84px;
+  padding: max(10px, env(safe-area-inset-top)) 64px 10px;
+  background: repeating-linear-gradient(0deg, #28171035 0 1px, transparent 1px 6px);
+}
+
+.board-header h2 {
+  margin: 0;
+  padding: .13em .55em .19em;
+  border: 2px solid #ad754d;
+  background: #30211a;
+  box-shadow: 3px 4px #261715, inset 0 0 0 2px #563727;
+  color: #ffe3b3;
+  font: 700 clamp(1.6rem, 4.2vw, 3.2rem)/1 var(--pixel);
+}
+
+.board-close {
+  position: absolute;
+  right: 13px;
+  top: max(12px, env(safe-area-inset-top));
+  width: 44px;
+  height: 44px;
+  border: 2px solid #a16b4a;
+  background: #30211a;
+  color: #ffe3b3;
+  box-shadow: 2px 2px #261715;
+  font: 700 1.55rem/1 var(--mono);
+}
+
+.board-close:hover { background: #5b3827; }
+
+.board-surface {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(20px, 4vh, 36px);
+  margin: 0 6px 6px;
+  padding: clamp(20px, 4vw, 48px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 3px solid #3b261d;
+  background: #9b6644 url('../assets/experience/cork.png') 0 0 / 96px 96px repeat;
+  image-rendering: pixelated;
+  box-shadow: inset 0 4px #56322486, inset 0 0 38px #3a1f1a60;
+}
+
+.board-surface:focus-visible { outline-offset: -4px; }
+
+.orders {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(14px, 2.5vw, 32px);
+  margin: auto 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.order {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  padding: clamp(14px, 2vw, 25px);
+  border: 2px solid #b89161;
+  background: #f3e4c5;
+  color: #302720;
+  box-shadow: 3px 5px #4b2d22b3, inset 0 0 0 2px #ffefd4;
+}
+
+.tack {
+  position: absolute;
+  top: -8px;
+  left: calc(50% - 6px);
+  width: 12px;
+  height: 12px;
+  border: 2px solid #572522;
+  background: #a64737;
+  box-shadow: 2px 2px #643c2eaa, inset 2px 2px #e89769;
+}
+
+.order:nth-child(2) .tack { background: #715f36; box-shadow: 2px 2px #643c2eaa, inset 2px 2px #dfbb76; }
+.order:nth-child(3) .tack { background: #386358; box-shadow: 2px 2px #643c2eaa, inset 2px 2px #8caf93; }
+
+.order-heading {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 136px;
+  padding-bottom: 12px;
+  border-bottom: 2px dashed #bda07b;
+}
+
+.order-heading img { width: 72px; height: 60px; object-fit: contain; }
+
+.order h3 {
+  margin: 0;
+  overflow-wrap: anywhere;
+  color: #302720;
+  font: 700 clamp(1.22rem, 2.35vw, 1.8rem)/1.06 var(--pixel);
+}
+
+.order p {
+  margin: 0 0 5px;
+  color: #302720;
+  font-size: 1rem;
+  line-height: 1.55;
+}
+
+.stamp {
+  align-self: flex-end;
+  margin-top: auto;
+  padding: 4px 8px;
+  transform: rotate(-5deg);
+  border: 3px double currentColor;
+  color: #803a30;
+  font: 700 .75rem/1.1 var(--mono);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.board-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-bottom: auto;
+}
+
+.board-footer a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 2px solid #98714d;
+  background: #213630;
+  color: #fff1d2;
+  box-shadow: 2px 3px #422920;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.board-footer a:hover { background: #2f4b42; text-decoration: underline; }
+
+@media (max-width: 700px), (pointer: coarse) and (max-height: 540px) {
+  .board-header { min-height: 68px; }
+  .board-close { top: max(8px, env(safe-area-inset-top)); right: 9px; }
+  .board-surface { padding: 20px 14px max(20px, env(safe-area-inset-bottom)); }
+  .orders { grid-template-columns: minmax(0, 1fr); gap: 22px; }
+  .order { gap: 10px; }
+  .order-heading { grid-template: auto / 54px minmax(0, 1fr); min-height: 0; }
+  .order-heading img { width: 54px; height: 45px; }
+  .order h3 { font-size: clamp(1.15rem, 4.8vw, 1.55rem); }
+  .order p { margin-bottom: 1px; }
+}
