@@ -5,13 +5,25 @@
       <a href="https://github.com/IamEduardok/MediaPipeProjeto" target="_blank" rel="noopener noreferrer">Ver projeto completo ↗</a>
     </p>
   </div>
+  <div class="demo-toolbar" role="group" aria-label="Modo de controle">
+    <button type="button" [attr.aria-pressed]="mode() !== 'mouse'" (click)="startCamera()">Usar câmera</button>
+    <button type="button" [attr.aria-pressed]="mode() === 'mouse'" (click)="useMouse()">Usar mouse</button>
+  </div>
+  @if (mode() === 'loading') { <p role="status">Aguardando a câmera e carregando o rastreamento…</p> }
+  @if (warning()) { <p class="demo-warning" role="alert">{{ warning() }}</p> }
   <div class="demo-toolbar" role="group" aria-label="Ferramentas">
     <button type="button" [attr.aria-pressed]="tool() === 'draw'" (click)="select('draw')">Desenhar</button>
     <button type="button" [attr.aria-pressed]="tool() === 'cube'" (click)="select('cube')">Cubo</button>
     @if (tool() === 'draw') { <button type="button" (click)="clear()">Limpar</button> }
   </div>
-  <p class="instructions">{{ tool() === 'draw' ? 'Clique e arraste para desenhar.' : 'Use o controle abaixo para redimensionar o cubo.' }}</p>
+  @if (mode() === 'camera') {
+    <p class="instructions">{{ tool() === 'draw' ? 'Junte o polegar e o indicador e mova a mão para desenhar. Separe os dedos para parar.' : 'Mostre as duas mãos. Afaste para aumentar o cubo e aproxime para diminuir.' }}</p>
+    <p class="tracking">Câmera local · {{ handsVisible() }} de 2 mãos detectadas</p>
+  } @else {
+    <p class="instructions">{{ tool() === 'draw' ? 'Clique e arraste para desenhar.' : 'Use o controle abaixo para redimensionar o cubo.' }}</p>
+  }
   <div class="demo-stage">
+    <video #preview autoplay playsinline muted [hidden]="mode() !== 'camera'" aria-hidden="true"></video>
     <canvas #drawing width="640" height="480" [hidden]="tool() !== 'draw'" aria-label="Área de desenho"
       (pointerdown)="pointerDown($event)" (pointermove)="pointerMove($event)" (pointerup)="pointerUp($event)"
       (pointercancel)="pointerUp($event)" (lostpointercapture)="pointerUp($event)"></canvas>
@@ -23,8 +35,11 @@
         <path fill="#3d766c" d="M60 64 105 37 105 86 60 113Z"/>
       </svg>
     }
+    @if (cursor(); as point) {
+      <span class="gesture-cursor" [style.left.%]="point.x * 100" [style.top.%]="point.y * 100" aria-hidden="true"></span>
+    }
   </div>
-  @if (tool() === 'cube') {
+  @if (tool() === 'cube' && mode() !== 'camera') {
     <label class="cube-size">Tamanho
       <input #range type="range" min="50" max="175" [value]="size()" (input)="resize(range.valueAsNumber)">
       <output>{{ size() }}%</output>

@@ -15,7 +15,10 @@
             "index": "index.html",
             "tsConfig": "tsconfig.json",
             "styles": ["style.css"],
-            "assets": [{ "glob": "**/*", "input": "assets", "output": "assets" }]
+            "assets": [
+              { "glob": "**/*", "input": "assets", "output": "assets" },
+              { "glob": "*", "input": "node_modules/@mediapipe/tasks-vision/wasm", "output": "assets/mediapipe-wasm" }
+            ]
           },
           "configurations": {
             "development": { "optimization": false, "sourceMap": true }
