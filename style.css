@@ -294,20 +294,25 @@ dialog.object-panel .panel-body { padding: 0; }
   background-size: 6px 6px;
 }
 .desktop-folders {
+  position: relative;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--desktop-columns, 1), minmax(0, 1fr));
+  grid-template-rows: repeat(var(--desktop-rows, 3), 112px);
   gap: 8px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
+.desktop-folders > li { min-width: 0; touch-action: none; user-select: none; }
+.desktop-icon-dragging { position: relative; z-index: 1; opacity: .88; }
+.desktop-icon-dragging .desktop-folder { cursor: grabbing; background: #122925; border-color: #96d1b5; }
 .desktop-folder {
   display: grid;
   justify-items: center;
   align-content: start;
   gap: 10px;
   width: 100%;
-  min-height: 116px;
+  height: 100%;
   padding: 12px 5px;
   border: 1px solid transparent;
   background: transparent;
@@ -416,7 +421,6 @@ dialog.object-panel .panel-body { padding: 0; }
 .pixel-login input { width: clamp(85px,18vw,150px); background: #eff4dd; color: #172e39; }
 .pixel-login button { margin-left: 4px; background: #234956; color: white; }
 .pixel-login p[role=alert] { color: white; background: #682f28; padding: 4px; margin: 0; }
-.desktop-panel .desktop-folders { grid-template-columns: repeat(auto-fit,minmax(min(110px,100%),130px)); }
 .desktop-panel .desktop-folder { text-shadow: 1px 1px 2px #112437, -1px -1px 1px #283b42; }
 .desktop-panel .desktop-taskbar {
   align-items: center; justify-content: flex-start; gap: 5px; padding: 5px 7px;
@@ -466,7 +470,6 @@ dialog.object-panel .panel-body { padding: 0; }
   .monitor-case { padding-left: 62px; }
   .password-note { left: 1%; padding: 9px 4px; font-size: .65rem; }
   .desktop-panel .project-desktop { padding: 10px; }
-  .desktop-panel .desktop-folders { grid-template-columns: repeat(2,minmax(0,1fr)); }
 }
 
 @media (max-width: 575px) {

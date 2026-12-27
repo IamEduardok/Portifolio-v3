@@ -1,10 +1,11 @@
 import { Component, ElementRef, OnDestroy, signal, viewChild } from '@angular/core';
 import { projects } from './projects';
 import { ResumeFile } from './resume-file';
+import { DesktopIconGrid } from './desktop-icon-grid';
 
 @Component({
   selector: 'app-project-desktop',
-  imports: [ResumeFile],
+  imports: [ResumeFile, DesktopIconGrid],
   template: `
     <div class="monitor-case">
       <aside class="password-note">Senha<br><strong>{{ password }}</strong></aside>
@@ -22,29 +23,29 @@ import { ResumeFile } from './resume-file';
       } @else {
     <div class="project-desktop">
       <div [hidden]="browserState() === 'open' || demoOpen()">
-      <ul class="desktop-folders" [hidden]="resumeOpen()" aria-label="Aplicativos e pastas de projetos">
+      <ul appDesktopIconGrid class="desktop-folders" [hidden]="resumeOpen()" aria-label="Aplicativos e pastas de projetos">
         @if (!projectsOnly()) {
-        <li><button #demoShortcut type="button" class="desktop-folder" (click)="openDemo()">
+        <li data-desktop-icon="mediapipe"><button #demoShortcut type="button" class="desktop-folder" (click)="openDemo()">
           <span class="demo-icon" aria-hidden="true">✋</span><span>MediaPipe</span>
         </button></li>
-        <li><button type="button" class="desktop-folder" (click)="openBrowser($event)">
+        <li data-desktop-icon="chrome"><button type="button" class="desktop-folder" (click)="openBrowser($event)">
           <span class="chrome-icon" aria-hidden="true"></span><span>Google Chrome</span>
         </button></li>
-        <li><a class="desktop-folder github-shortcut" href="https://github.com/IamEduardok"
+        <li data-desktop-icon="github"><a class="desktop-folder github-shortcut" href="https://github.com/IamEduardok"
           target="_blank" rel="noopener noreferrer" aria-label="Abrir GitHub de Eduardo em nova aba">
           <img src="assets/github-pixel.svg" alt="" width="35" height="35"><span>GitHub</span>
         </a></li>
-        <li><a class="desktop-folder github-shortcut" href="https://www.linkedin.com/in/imjose-eduardo/"
+        <li data-desktop-icon="linkedin"><a class="desktop-folder github-shortcut" href="https://www.linkedin.com/in/imjose-eduardo/"
           target="_blank" rel="noopener noreferrer" aria-label="Abrir LinkedIn de Eduardo em nova aba">
           <img src="assets/linkedin-pixel.svg" alt="" width="35" height="35"><span>LinkedIn</span>
         </a></li>
-        <li><button type="button" class="desktop-folder" #resumeShortcut [attr.aria-expanded]="resumeOpen()"
+        <li data-desktop-icon="curriculo"><button type="button" class="desktop-folder" #resumeShortcut [attr.aria-expanded]="resumeOpen()"
           (click)="openResume()">
           <img src="assets/resume-pixel.svg" alt="" width="35" height="35"><span>Currículo</span>
         </button></li>
         }
         @for (project of projects; track project.name) {
-          <li>
+          <li [attr.data-desktop-icon]="project.repository">
             <button type="button" class="desktop-folder" [attr.aria-expanded]="selected() === project"
               (click)="open(project, $event)">
               <span class="folder-icon" aria-hidden="true"></span>
