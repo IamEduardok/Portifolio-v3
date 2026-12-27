@@ -9,7 +9,9 @@
     <button type="button" [attr.aria-pressed]="mode() !== 'mouse'" (click)="startCamera()">Usar câmera</button>
     <button type="button" [attr.aria-pressed]="mode() === 'mouse'" (click)="useMouse()">Usar mouse</button>
   </div>
-  @if (mode() === 'loading') { <p role="status">Aguardando a câmera e carregando o rastreamento…</p> }
+  @if (mode() === 'loading') {
+    <p role="status">{{ previewOn() ? 'Câmera ativa. Carregando gestos…' : 'Aguardando acesso à câmera…' }}</p>
+  }
   @if (warning()) { <p class="demo-warning" role="alert">{{ warning() }}</p> }
   <div class="demo-toolbar" role="group" aria-label="Ferramentas">
     <button type="button" [attr.aria-pressed]="tool() === 'draw'" (click)="select('draw')">Desenhar</button>
@@ -23,7 +25,7 @@
     <p class="instructions">{{ tool() === 'draw' ? 'Clique e arraste para desenhar.' : 'Use o controle abaixo para redimensionar o cubo.' }}</p>
   }
   <div class="demo-stage">
-    <video #preview autoplay playsinline muted [hidden]="mode() !== 'camera'" aria-hidden="true"></video>
+    <video #preview autoplay playsinline muted [hidden]="!previewOn()" aria-label="Prévia da câmera"></video>
     <canvas #drawing width="640" height="480" [hidden]="tool() !== 'draw'" aria-label="Área de desenho"
       (pointerdown)="pointerDown($event)" (pointermove)="pointerMove($event)" (pointerup)="pointerUp($event)"
       (pointercancel)="pointerUp($event)" (lostpointercapture)="pointerUp($event)"></canvas>

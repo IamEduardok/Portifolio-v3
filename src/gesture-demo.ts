@@ -12,10 +12,11 @@ export class GestureDemo implements OnDestroy {
   readonly tool = signal<'draw' | 'cube'>('draw');
   readonly size = signal(100);
   readonly mode = signal<'mouse' | 'loading' | 'camera'>('mouse');
+  readonly previewOn = signal(false);
   readonly warning = signal('');
   readonly cursor = signal<Point | undefined>(undefined);
   readonly handsVisible = signal(0);
-  private readonly video = viewChild.required<ElementRef<HTMLVideoElement>>('preview');
+  private readonly video = viewChild<ElementRef<HTMLVideoElement>>('preview');
   private readonly canvas = viewChild.required<ElementRef<HTMLCanvasElement>>('drawing');
   private pointerId?: number;
   private previous?: Point;
@@ -62,16 +63,16 @@ export class GestureDemo implements OnDestroy {
   }
 
   async startCamera(): Promise<void> {
-    if (this.mode() !== 'mouse') return;
+    const video = this.video()?.nativeElement;
+    if (!video || this.mode() !== 'mouse') return;
     this.pointerId = undefined;
     this.resetGesture();
     this.warning.set('');
     this.mode.set('loading');
     const run = ++this.cameraRun;
-    const video = this.video().nativeElement;
     try {
       if (!navigator.mediaDevices?.getUserMedia) throw new Error('secure-context');
-      const stream = await navigator.mediaDevices.getUserMedia({
+      const stream = this.stream ?? await navigator.mediaDevices.getUserMedia({
         video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } },
         audio: false,
       });
@@ -81,9 +82,19 @@ export class GestureDemo implements OnDestroy {
       }
       this.stream = stream;
       for (const track of stream.getVideoTracks()) {
-        track.addEventListener('ended', () => this.cameraFailed(run, 'A câmera foi desconectada.'), { once: true });
+        track.onended = () => this.cameraFailed(run, 'A câmera foi desconectada.');
       }
 
+      video.srcObject = stream;
+      this.previewOn.set(true);
+      await video.play();
+      if (run !== this.cameraRun) return;
+    } catch (error) {
+      this.cameraFailed(run, this.cameraErrorMessage(error));
+      return;
+    }
+
+    try {
       const { FilesetResolver, HandLandmarker } = await import('@mediapipe/tasks-vision');
       if (run !== this.cameraRun) return;
       const files = await FilesetResolver.forVisionTasks('assets/mediapipe-wasm');
@@ -98,18 +109,10 @@ export class GestureDemo implements OnDestroy {
         return;
       }
       this.detector = detector;
-      video.srcObject = stream;
-      await video.play();
-      if (run !== this.cameraRun) return;
       this.mode.set('camera');
       this.trackHands(run, video, detector);
-    } catch (error) {
-      const message = error instanceof DOMException && error.name === 'NotAllowedError'
-        ? 'A permissão da câmera foi negada.'
-        : error instanceof Error && error.message === 'secure-context'
-          ? 'Use HTTPS ou localhost para ativar a câmera.'
-          : 'Não foi possível iniciar a câmera ou o rastreamento.';
-      this.cameraFailed(run, message);
+    } catch {
+      this.trackingFailed(run, 'A câmera está ativa, mas o MediaPipe não conseguiu carregar.');
     }
   }
 
@@ -122,24 +125,50 @@ export class GestureDemo implements OnDestroy {
 
   private stopCamera(): void {
     this.cameraRun++;
-    cancelAnimationFrame(this.frame);
+    this.stopTracking();
     this.stream?.getTracks().forEach(track => track.stop());
     this.stream = undefined;
+    const video = this.video()?.nativeElement;
+    if (video) {
+      video.pause();
+      video.srcObject = null;
+    }
+    this.previewOn.set(false);
+  }
+
+  private stopTracking(): void {
+    cancelAnimationFrame(this.frame);
     this.detector?.close();
     this.detector = undefined;
-    const video = this.video().nativeElement;
-    video.pause();
-    video.srcObject = null;
     this.resetGesture();
     this.cursor.set(undefined);
     this.handsVisible.set(0);
     this.mode.set('mouse');
   }
 
+  private cameraErrorMessage(error: unknown): string {
+    if (error instanceof Error) {
+      switch (error.name) {
+        case 'NotAllowedError': return 'A câmera está bloqueada. Libere o acesso nas permissões deste site.';
+        case 'NotFoundError': return 'Nenhuma câmera foi encontrada.';
+        case 'NotReadableError':
+        case 'AbortError': return 'O navegador não conseguiu acessar a câmera. Feche outros apps que possam estar usando a webcam.';
+      }
+      if (error.message === 'secure-context') return 'Use HTTPS ou localhost para ativar a câmera.';
+    }
+    return 'O navegador não conseguiu exibir o vídeo da câmera.';
+  }
+
   private cameraFailed(run: number, message: string): void {
     if (run !== this.cameraRun) return;
     this.stopCamera();
     this.warning.set(message + ' Você pode continuar com o mouse.');
+  }
+
+  private trackingFailed(run: number, message: string): void {
+    if (run !== this.cameraRun) return;
+    this.stopTracking();
+    this.warning.set(message + ' Use o mouse sobre o vídeo ou tente ativar os gestos novamente.');
   }
 
   private trackHands(run: number, video: HTMLVideoElement, detector: HandLandmarker): void {
@@ -154,7 +183,7 @@ export class GestureDemo implements OnDestroy {
           const result = detector.detectForVideo(video, now);
           this.interpretHands(result.landmarks, video.videoWidth / video.videoHeight);
         } catch {
-          this.cameraFailed(run, 'O rastreamento foi interrompido.');
+          this.trackingFailed(run, 'O rastreamento de mãos foi interrompido.');
           return;
         }
       }
