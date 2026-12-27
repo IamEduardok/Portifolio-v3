@@ -13,6 +13,7 @@ export class GestureDemo implements OnDestroy {
   readonly size = signal(100);
   readonly mode = signal<'mouse' | 'loading' | 'camera'>('mouse');
   readonly previewOn = signal(false);
+  readonly previewRatio = signal('4 / 3');
   readonly warning = signal('');
   readonly cursor = signal<Point | undefined>(undefined);
   readonly handsVisible = signal(0);
@@ -121,6 +122,10 @@ export class GestureDemo implements OnDestroy {
     this.warning.set('');
   }
 
+  fitPreview(video: HTMLVideoElement): void {
+    if (video.videoWidth && video.videoHeight) this.previewRatio.set(`${video.videoWidth} / ${video.videoHeight}`);
+  }
+
   ngOnDestroy(): void { this.stopCamera(); }
 
   private stopCamera(): void {
@@ -134,6 +139,7 @@ export class GestureDemo implements OnDestroy {
       video.srcObject = null;
     }
     this.previewOn.set(false);
+    this.previewRatio.set('4 / 3');
   }
 
   private stopTracking(): void {

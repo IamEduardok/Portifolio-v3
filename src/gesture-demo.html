@@ -24,8 +24,9 @@
   } @else {
     <p class="instructions">{{ tool() === 'draw' ? 'Clique e arraste para desenhar.' : 'Use o controle abaixo para redimensionar o cubo.' }}</p>
   }
-  <div class="demo-stage">
-    <video #preview autoplay playsinline muted [hidden]="!previewOn()" aria-label="Prévia da câmera"></video>
+  <div class="demo-stage" [style.aspect-ratio]="previewRatio()">
+    <video #preview autoplay playsinline muted [hidden]="!previewOn()" aria-label="Prévia da câmera"
+      (resize)="fitPreview(preview)"></video>
     <canvas #drawing width="640" height="480" [hidden]="tool() !== 'draw'" aria-label="Área de desenho"
       (pointerdown)="pointerDown($event)" (pointermove)="pointerMove($event)" (pointerup)="pointerUp($event)"
       (pointercancel)="pointerUp($event)" (lostpointercapture)="pointerUp($event)"></canvas>
