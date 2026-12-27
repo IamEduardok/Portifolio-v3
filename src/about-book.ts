@@ -15,6 +15,13 @@ import { Component, signal } from '@angular/core';
             @for (paragraph of chapters[index()].paragraphs; track $index) {
               <p>{{ paragraph }}</p>
             }
+            @if (chapters[index()].showHobbies) {
+              <div class="hobby-icons" aria-hidden="true">
+                <img src="assets/workshop-details/surfboard.png" alt="" width="36" height="36">
+                <img src="assets/workshop-details/clapperboard.png" alt="" width="36" height="36">
+                <img src="assets/workshop-details/cat-icon.png" alt="" width="36" height="36">
+              </div>
+            }
             <small>{{ index() + 1 }} / {{ chapters.length }}</small>
           </div>
         </div>
@@ -58,6 +65,7 @@ export class AboutBook {
       paragraphs: [
         'Gosto de surfar, sou cinéfilo e gosto de gatos. Ou seja: se não estou no código, posso estar no mar ou vendo um filme.',
       ],
+      showHobbies: true,
     },
   ];
   readonly index = signal(0);
