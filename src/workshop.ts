@@ -3,6 +3,7 @@ import { drawAvatar, type Direction } from './avatar';
 import { ProjectDesktop } from './project-desktop';
 import { AboutBook } from './about-book';
 import { ContactRadio } from './contact-radio';
+import { IntroDialogue } from './intro-dialogue';
 
 const sections = [
   { id: 'projects', title: 'Projetos', object: 'Computador', x: 22, y: 35, approachX: 24 },
@@ -22,7 +23,7 @@ const keys = new Map<string, Direction>([
 @Component({
   selector: 'app-workshop',
   templateUrl: './workshop.html',
-  imports: [ProjectDesktop, AboutBook, ContactRadio],
+  imports: [ProjectDesktop, AboutBook, ContactRadio, IntroDialogue],
   host: {
     '(document:keydown)': 'onKeyDown($event)',
     '(document:keyup)': 'onKeyUp($event)',
@@ -31,6 +32,7 @@ const keys = new Map<string, Direction>([
   },
 })
 export class Workshop implements AfterViewInit, OnDestroy {
+  private readonly intro = viewChild.required(IntroDialogue);
   readonly sections = sections;
   readonly controls: ReadonlyArray<{ direction: Direction; label: string; icon: string }> = [
     { direction: 'left', label: 'Andar para a esquerda', icon: '←' },
@@ -107,7 +109,7 @@ export class Workshop implements AfterViewInit, OnDestroy {
   }
 
   onKeyDown(event: KeyboardEvent): void {
-    if (this.panel().nativeElement.open || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (this.intro().active() || this.panel().nativeElement.open || event.altKey || event.ctrlKey || event.metaKey) return;
     const key = event.key.toLowerCase();
     const direction = keys.get(key);
     if (direction) {

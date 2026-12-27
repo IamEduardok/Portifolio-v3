@@ -50,6 +50,7 @@
     </div>
       <button id="reset" type="button" aria-label="Voltar ao ponto inicial" title="Voltar ao ponto inicial" (click)="reset()">↺</button>
 </main>
+<app-intro-dialogue (finished)="room.focus()" />
 
 <dialog #panel id="panel" [class.desktop-panel]="activeSection()?.id === 'projects'" [class.book-panel]="activeSection()?.id === 'about'"
   [class.object-panel]="activeSection()?.id !== 'projects'" [attr.aria-label]="activeSection()?.title"
